@@ -1,0 +1,50 @@
+# Hairbrush
+
+Free, donation-only karaoke and mixing app for music the user owns. Source is public at github.com/Laikaiyong/hairbrush. No release has been published.
+
+- `engine/`: Python, FastAPI. Local app and audio work. Also serves `web/dist`
+- `web/`: React, Vite, Tailwind. Live key and speed with Signalsmith Stretch in an AudioWorklet
+- `lyrics-server/`: FastAPI and SQLite. Optional and separate
+
+Read `LEGAL.md` before touching sources, lyrics sharing or models.
+
+## Commands
+
+```bash
+cd engine && uv run hairbrush          # app on :4870. HAIRBRUSH_HOME, HAIRBRUSH_NO_BROWSER
+cd engine && uv run pytest -q
+cd lyrics-server && uv run pytest -q
+cd web && pnpm dev                    # needs the engine running
+cd web && pnpm build
+```
+
+Mac app:
+
+```bash
+./packaging/mac/build.sh              # app and DMG in build/mac. SIGN_ID="Developer ID Application: ..." for release
+./packaging/mac/check.sh <library>    # drives the built app with a pretend microphone. Needs one song ready to sing
+```
+
+There is no deploy. The app runs on the user's computer.
+
+## Stack choice
+
+Python because every usable model for voice separation and transcription is in Python. A local web page because it needs no installer to develop. SQLite instead of the MongoDB default, so anyone can host the lyrics server with one file. Runner-up: Tauri with Rust, as Nightingale uses. Tauri can still wrap this app later.
+
+## Look
+
+Minimal and neutral. One accent colour, thin lines, normal type, no decoration. Light or dark follows the system. The singing screen is always dark. Tokens are in `web/src/index.css`. A loud poster style was tried and rejected.
+
+## Learned
+
+- `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.
+- A signed app must not change, so Python bytecode is compiled before signing and the engine runs with `-B`.
+- The engine quits when its input closes (`HAIRBRUSH_CHILD`), so a crashed window never leaves it running.
+- With a VPN on, the default route is not the Wi-Fi address. `party.pick_address` reads the network cards instead.
+- `scrollIntoView` and `scrollTo` return promises in new Chrome. An effect must not return them, or React crashes.
+
+- Pasted lyrics often say "Chorus" instead of repeating it. Forced aligners such as Qwen3 assume every sung word is present, so they fail. `lyrics.time_sheet` matches the sheet to the transcript instead.
+- Averaged beats gave a tempo up to 3 bpm off. `music.find_pulse` fits one pulse to the whole song. It assumes a steady tempo, so live recordings may drift.
+- Key detection got 2 of 3 test songs right. The third was a fifth off.
+- Whisper on the Apple GPU took 9 s, against 92 s on the CPU.
+- The stretch node must have one input, even if unused, or it dies when paused.

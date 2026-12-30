@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick a song</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 48px; font: 17px/1.4 system-ui, sans-serif; color: #f3f3f3; background: #121212; color-scheme: dark; }
+  h1 { margin: 0 0 16px; font-size: 28px; }
+  h2 { margin: 28px 0 8px; font-size: 19px; }
+  label { display: block; margin-bottom: 12px; font-size: 15px; }
+  input { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; font: inherit; color: inherit; background: #1c1c1c; border: 1px solid #303030; border-radius: 6px; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #303030; }
+  li div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  small { display: block; color: #a3a3a3; font-size: 14px; }
+  button { height: 44px; padding: 0 18px; font: inherit; font-weight: 600; color: #121212; background: #f3f3f3; border: 0; border-radius: 6px; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: 3px solid #ff6d52; outline-offset: 2px; }
+  #note { min-height: 24px; margin: 0; color: #ff6d52; font-weight: 600; }
+</style>
+<h1>Pick a song</h1>
+<label>Your name <input id="singer" maxlength="40" autocomplete="given-name"></label>
+<label>Find a song <input id="find" type="search"></label>
+<p id="note" role="status"></p>
+<ul id="songs"></ul>
+<h2>Waiting to sing</h2>
+<ol id="queue"></ol>
+<script>
+  const at = (id) => document.getElementById(id);
+  const base = location.pathname.replace(/\/$/, "");
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  let songs = [];
+  try { at("singer").value = localStorage.singer || ""; } catch {}
+
+  async function load(path, options) {
+    const response = await fetch(base + path, options).catch(() => { throw new Error("The computer is not answering. Check that you are on the same Wi-Fi."); });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof data.detail === "string" && response.status !== 404 ? data.detail : "This link has expired. Scan the code again.");
+    return data;
+  }
+  function row(title, detail) {
+    const li = document.createElement("li"), div = document.createElement("div");
+    div.append(title, el("small", detail));
+    li.append(div);
+    return li;
+  }
+  function draw() {
+    const wanted = at("find").value.toLowerCase();
+    const shown = songs.filter((s) => (s.title + " " + s.artist).toLowerCase().includes(wanted));
+    at("songs").replaceChildren(...shown.map((song) => {
+      const li = row(song.title, song.artist), button = el("button", "Sing");
+      button.setAttribute("aria-label", "Sing " + song.title);
+      button.onclick = () => ask(song, button);
+      li.append(button);
+      return li;
+    }));
+    if (!shown.length) at("songs").append(el("li", songs.length ? "No song matches." : "No karaoke songs yet."));
+  }
+  async function ask(song, button) {
+    const singer = at("singer").value.trim();
+    if (!singer) { at("note").textContent = "Write your name first."; at("singer").focus(); return; }
+    try { localStorage.singer = singer; } catch {}
+    button.disabled = true;
+    try {
+      await load("/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ song_id: song.id, singer }) });
+      at("note").textContent = song.title + " is in the queue.";
+      await waiting();
+    } catch (error) { at("note").textContent = error.message; }
+    button.disabled = false;
+  }
+  async function waiting() {
+    const list = await load("/queue");
+    at("queue").replaceChildren(...list.map((e, i) => row((i + 1) + ". " + (e.singer || "Someone"), e.title)));
+    if (!list.length) at("queue").append(el("li", "Nobody yet. Go first."));
+  }
+  at("find").oninput = draw;
+  load("/songs").then((list) => { songs = list; draw(); }).catch((e) => { at("note").textContent = e.message; });
+  const refresh = () => waiting().catch((e) => { at("note").textContent = e.message; });
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+</script>
+</html>

@@ -1,0 +1,146 @@
+export type Analysis = {
+  key: number;
+  mode: "major" | "minor";
+  bpm: number;
+  first_beat: number;
+  low: number | null;
+  high: number | null;
+};
+export type Status = "added" | "queued" | "downloading" | "splitting" | "listening" | "measuring" | "ready" | "failed";
+export type Song = {
+  id: string;
+  title: string;
+  artist: string;
+  duration: number;
+  added: number;
+  favourite: boolean;
+  cover: boolean;
+  source: { kind: "file" } | { kind: "archive"; url: string; licence: string };
+  status: Status;
+  error: string | null;
+  analysis: Analysis | null;
+};
+export type Word = { text: string; start: number; end: number };
+export type Line = { words: Word[]; heard: boolean };
+export type Lyrics = { language: string; origin: "transcribed" | "supplied" | "shared"; lines: Line[] };
+export type SharedEntry = { id: number; rights: "mine" | "open" | "unsure"; lines: Line[] | null; created: number };
+export type Settings = { voice_low: number | null; voice_high: number | null; server: string };
+export type ArchiveHit = { identifier: string; title: string; creator?: string | string[]; licenseurl: string };
+export type ArchiveItem = {
+  identifier: string;
+  licence: string;
+  tracks: { name: string; title: string; artist: string; seconds: number }[];
+};
+export type Playlist = { id: string; name: string; songs: string[] };
+export type QueueEntry = { id: string; song_id: string; singer: string; title: string; artist: string };
+export type Party = { url: string | null; qr: string | null };
+export type Levels = { voice: number; backing: number; vocals: number; nudge: number };
+export type TakeDetails = { song_id: string; singer: string; start: number; rate: number; semitones: number };
+export type Take = TakeDetails & {
+  id: string;
+  title: string;
+  artist: string;
+  duration: number;
+  created: number;
+  levels: Levels;
+};
+export type MixTrack = {
+  id: string;
+  semitones: number;
+  rate: number;
+  offset: number;
+  vocals: number;
+  backing: number;
+};
+
+async function request(method: string, path: string, body?: unknown): Promise<Response> {
+  const form = body instanceof FormData;
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers: body && !form ? { "content-type": "application/json" } : undefined,
+    body: form ? body : body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error("Hairbrush is not running. Start it again, then reload this page.");
+  });
+  if (!response.ok) {
+    const detail = await response.json().then((d) => d.detail, () => null);
+    throw new Error(typeof detail === "string" ? detail : "That did not work. Check what you entered and try again.");
+  }
+  return response;
+}
+
+const json = async <T,>(method: string, path: string, body?: unknown): Promise<T> => {
+  const response = await request(method, path, body);
+  return response.status === 204 ? (undefined as T) : response.json();
+};
+
+async function download(path: string, body: unknown, name: string) {
+  const blob = await (await request("POST", path, body)).blob();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+export const api = {
+  songs: () => json<Song[]>("GET", "/songs"),
+  upload: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return json<Song>("POST", "/songs", form);
+  },
+  update: (id: string, change: Partial<Pick<Song, "title" | "artist" | "favourite">>) => json<Song>("PATCH", `/songs/${id}`, change),
+  remove: (id: string) => json<void>("DELETE", `/songs/${id}`),
+  karaoke: (id: string) => json<Song>("POST", `/songs/${id}/karaoke`),
+  lyrics: (id: string) => json<Lyrics | null>("GET", `/songs/${id}/lyrics`),
+  pasteLyrics: (id: string, text: string) => json<Lyrics>("PUT", `/songs/${id}/lyrics`, { text }),
+  editLyrics: (id: string, line: number, edit: { text?: string; shift?: number; all_lines?: boolean }) =>
+    json<Lyrics>("PATCH", `/songs/${id}/lyrics/${line}`, edit),
+  restoreLyrics: (id: string) => json<Lyrics>("DELETE", `/songs/${id}/lyrics`),
+  findShared: (id: string) => json<SharedEntry[]>("GET", `/songs/${id}/shared`),
+  useShared: (id: string, entry: number) => json<Lyrics>("POST", `/songs/${id}/shared/${entry}`),
+  share: (id: string, rights: SharedEntry["rights"], proof: string) =>
+    json<{ id: number }>("POST", `/songs/${id}/share`, { rights, proof }),
+  fit: (id: string) => json<{ semitones: number | null }>("GET", `/songs/${id}/fit`),
+  match: (lead: string, other: string) =>
+    json<{ rate: number; semitones: number; offset: number }>("GET", `/match?lead=${lead}&other=${other}`),
+  settings: () => json<Settings>("GET", "/settings"),
+  saveSettings: (settings: Settings) => json<Settings>("PUT", "/settings", settings),
+  searchArchive: (q: string) => json<ArchiveHit[]>("GET", `/archive?q=${encodeURIComponent(q)}`),
+  archiveItem: (id: string) => json<ArchiveItem>("GET", `/archive/${encodeURIComponent(id)}`),
+  addArchive: (identifier: string, name: string) => json<Song>("POST", "/archive", { identifier, name }),
+  export: (tracks: MixTrack[], format: string, title: string) =>
+    download("/export", { tracks, format, title }, `${title}.${format}`),
+  models: () => json<{ done: number; total: number }>("GET", "/models"),
+  queue: () => json<QueueEntry[]>("GET", "/queue"),
+  joinQueue: (song_id: string, singer: string) => json<QueueEntry[]>("POST", "/queue", { song_id, singer }),
+  moveInQueue: (id: string, step: -1 | 1) => json<QueueEntry[]>("POST", `/queue/${id}/move`, { step }),
+  leaveQueue: (id: string) => json<QueueEntry[]>("DELETE", `/queue/${id}`),
+  playlists: () => json<Playlist[]>("GET", "/playlists"),
+  createPlaylist: (name: string) => json<Playlist>("POST", "/playlists", { name }),
+  renamePlaylist: (id: string, name: string) => json<Playlist[]>("PATCH", `/playlists/${id}`, { name }),
+  removePlaylist: (id: string) => json<Playlist[]>("DELETE", `/playlists/${id}`),
+  addToPlaylist: (id: string, song: string) => json<Playlist[]>("PUT", `/playlists/${id}/songs/${song}`),
+  takeOutOfPlaylist: (id: string, song: string) => json<Playlist[]>("DELETE", `/playlists/${id}/songs/${song}`),
+  party: () => json<Party>("GET", "/party"),
+  openParty: () => json<Party>("POST", "/party"),
+  closeParty: () => json<Party>("DELETE", "/party"),
+  recordings: () => json<Take[]>("GET", "/recordings"),
+  addRecording: (voice: Blob, details: TakeDetails) => {
+    const form = new FormData();
+    form.append("file", voice, "voice.wav");
+    form.append("details", JSON.stringify(details));
+    return json<Take>("POST", "/recordings", form);
+  },
+  recordingLevels: (id: string, levels: Levels) => json<Take>("PUT", `/recordings/${id}/levels`, levels),
+  removeRecording: (id: string) => json<void>("DELETE", `/recordings/${id}`),
+  exportRecording: (take: Take, format: string) =>
+    download(`/recordings/${take.id}/export`, { format }, `${take.title}${take.singer && ` by ${take.singer}`}.${format}`),
+};
+
+const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+export const noteName = (midi: number) => `${NOTES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
+export const keyName = (a: Analysis, shift = 0) => `${NOTES[(((a.key + shift) % 12) + 12) % 12]} ${a.mode}`;
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const signed = (n: number) => (n > 0 ? `+${n}` : String(n));

@@ -1,0 +1,185 @@
+import { Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Cover } from "@/components/Cover";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
+import { Range, Slider } from "@/components/ui/slider";
+import { api, clock, type Levels, signed, type Song, type Take } from "@/lib/api";
+import { useApp } from "@/lib/app";
+import { audioContext, Deck, speakers } from "@/lib/deck";
+import { player } from "@/lib/player";
+
+export function Recordings() {
+  const { songs } = useApp();
+  const [takes, setTakes] = useState<Take[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    player.close();
+    api.recordings().then(setTakes, (e: Error) => setNote(e.message));
+  }, []);
+
+  const remove = (id: string) =>
+    api.removeRecording(id).then(() => setTakes((list) => list!.filter((t) => t.id !== id)), (e: Error) => setNote(e.message));
+
+  return (
+    <>
+      <h1 className="font-bold text-2xl">Recordings</h1>
+      <p role="alert" className="min-h-6 py-1 text-bad">{note}</p>
+      {takes?.length === 0 && <p className="text-soft">Nothing recorded yet. Choose Sing on a song, then Record.</p>}
+      <ul className="divide-y divide-line">
+        {takes?.map((take) => {
+          const song = songs.find((s) => s.id === take.song_id);
+          return (
+            <li key={take.id} className="py-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <Cover song={song ?? { ...take, id: take.song_id, cover: false }} className="w-12" />
+                <p className="min-w-0 flex-1 basis-48">
+                  <span className="block truncate font-semibold">{take.title}{take.singer && `, sung by ${take.singer}`}</span>
+                  <span className="text-sm text-soft tabular-nums">{new Date(take.created * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, {clock(take.duration)}</span>
+                </p>
+                {song ? (
+                  <Button size="sm" variant={open === take.id ? "outline" : "secondary"} onClick={() => setOpen(open === take.id ? null : take.id)}>{open === take.id ? "Close" : "Listen"}</Button>
+                ) : (
+                  <span className="text-sm text-soft">The song was removed. Add it again to listen.</span>
+                )}
+              </div>
+              {song && open === take.id && <TakeEditor take={take} song={song} onRemove={() => void remove(take.id)} />}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove: () => void }) {
+  const [levels, setLevels] = useState(take.levels);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [format, setFormat] = useState("mp3");
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const deck = useRef<Deck | null>(null);
+  const voice = useRef<{ buffer: AudioBuffer; gain: GainNode; source: AudioBufferSourceNode | null } | null>(null);
+  const began = useRef(0);
+
+  useEffect(() => {
+    let gone = false;
+    const context = audioContext();
+    Promise.all([
+      Deck.load(song),
+      fetch(`/api/recordings/${take.id}/voice`).then((r) => r.arrayBuffer()).then((b) => context.decodeAudioData(b)),
+    ]).then(([d, buffer]) => {
+      if (gone) return d.dispose();
+      deck.current = d;
+      const gain = context.createGain();
+      gain.connect(speakers());
+      voice.current = { buffer, gain, source: null };
+      setLoaded(true);
+    }, (e: Error) => setNote(e.message));
+    return () => {
+      gone = true;
+      voice.current?.source?.stop();
+      voice.current?.gain.disconnect();
+      deck.current?.dispose();
+    };
+  }, [song.id, take.id]);
+
+  const stop = () => {
+    deck.current?.stop();
+    voice.current?.source?.stop();
+    if (voice.current) voice.current.source = null;
+    setPlaying(false);
+  };
+  const play = (from: number, use = levels) => {
+    stop();
+    const context = audioContext();
+    void context.resume();
+    const v = voice.current!;
+    const at = context.currentTime + 0.1;
+    began.current = at - from;
+    v.gain.gain.value = use.voice;
+    deck.current!.levels(use.vocals, use.backing);
+    deck.current!.play(take.start + from * take.rate, take.rate, take.semitones, null, at);
+    v.source = context.createBufferSource();
+    v.source.buffer = v.buffer;
+    v.source.connect(v.gain);
+    const offset = from - use.nudge;
+    v.source.start(at + Math.max(-offset, 0), Math.max(offset, 0));
+    setTime(from);
+    setPlaying(true);
+  };
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      const now = Math.max(audioContext().currentTime - began.current, 0);
+      setTime(Math.min(now, take.duration));
+      if (now >= take.duration) { stop(); setTime(0); }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  const change = (update: Partial<Levels>) => {
+    const next = { ...levels, ...update };
+    setLevels(next);
+    if (!playing) return;
+    if ("nudge" in update) return play(time, next);
+    voice.current!.gain.gain.value = next.voice;
+    deck.current!.levels(next.vocals, next.backing);
+  };
+  // Saved a moment after the last change, so dragging a slider is one request.
+  useEffect(() => {
+    if (levels === take.levels) return;
+    const timer = setTimeout(() => {
+      api.recordingLevels(take.id, levels).then(() => { take.levels = levels; }, (e: Error) => setNote(e.message));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [levels]);
+
+  const percent = (n: number) => `${Math.round(n * 100)}%`;
+  return (
+    <div className="mt-3 bg-raised p-4">
+      <div className="flex items-center gap-3 tabular-nums">
+        <Button size="icon" aria-label={playing ? "Pause" : "Play"} disabled={!loaded} onClick={() => (playing ? stop() : play(time))}>{playing ? <Pause /> : <Play />}</Button>
+        <span className="w-11 text-right text-sm">{loaded ? clock(time) : "…"}</span>
+        <Range aria-label="Position" className="min-w-0 flex-1" min={0} max={take.duration} step={0.1} value={time} onChange={(to) => { if (playing) play(to); else setTime(to); }} />
+        <span className="w-11 text-sm">{clock(take.duration)}</span>
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+        <Slider label="Your voice" min={0} max={3} step={0.05} value={levels.voice} show={percent(levels.voice)} onChange={(voice) => change({ voice })} />
+        <Slider label="Music" min={0} max={1.5} step={0.05} value={levels.backing} show={percent(levels.backing)} onChange={(backing) => change({ backing })} />
+        <Slider label="Original singer" min={0} max={1.5} step={0.05} value={levels.vocals} show={levels.vocals ? percent(levels.vocals) : "off"} onChange={(vocals) => change({ vocals })} />
+        <Slider label="Voice timing" min={-0.5} max={0.5} step={0.01} value={levels.nudge} show={levels.nudge ? `${signed(Math.round(levels.nudge * 1000))} ms` : "as recorded"} onChange={(nudge) => change({ nudge })} />
+      </div>
+      <p className="mt-1 text-sm text-soft">If the voice sounds late, move Voice timing left.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Select aria-label="Format" className="max-w-24" value={format} onChange={(e) => setFormat(e.target.value)}>
+          {["mp3", "m4a", "flac", "wav", "ogg"].map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}
+        </Select>
+        <Button variant="primary" disabled={busy} onClick={() => {
+          setBusy(true);
+          setNote(null);
+          api.recordingLevels(take.id, levels)
+            .then(() => api.exportRecording(take, format))
+            .then(() => setNote("Saved to your downloads."), (e: Error) => setNote(e.message))
+            .finally(() => setBusy(false));
+        }}>{busy ? "Working…" : "Save as a file"}</Button>
+        <span className="flex-1" />
+        {confirming ? (
+          <>
+            <Button variant="destructive" onClick={onRemove}>Delete for good</Button>
+            <Button onClick={() => setConfirming(false)}>Keep</Button>
+          </>
+        ) : (
+          <Button variant="destructive" onClick={() => setConfirming(true)}>Delete</Button>
+        )}
+      </div>
+      <p role="status" className="min-h-6 pt-2">{note}</p>
+      <p className="text-sm text-soft">Posting a recording of someone else’s song may need their permission.</p>
+    </div>
+  );
+}
