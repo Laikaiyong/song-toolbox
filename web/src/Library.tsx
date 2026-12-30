@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { api, type Song } from "@/lib/api";
 import { go, useApp } from "@/lib/app";
+import { Abilities } from "./Abilities";
 import { AddMusic } from "./AddMusic";
+import { useSaved } from "./useSaved";
 
 const FILTERS: Record<string, { label: string; keep: (song: Song) => boolean }> = {
   all: { label: "All", keep: () => true },
@@ -20,11 +22,6 @@ const SORTS: Record<string, { label: string; order: (a: Song, b: Song) => number
   artist: { label: "Artist", order: byText("artist") },
 };
 
-export function useSaved(key: string, initial: string) {
-  const [value, setValue] = useState(() => localStorage.getItem(key) ?? initial);
-  return [value, (next: string) => { localStorage.setItem(key, next); setValue(next); }] as const;
-}
-
 export function Library() {
   const { songs } = useApp();
   const [filter, setFilter] = useState("all");
@@ -35,6 +32,7 @@ export function Library() {
     return (
       <div className="mx-auto max-w-xl pt-[12vh]">
         <h1 className="font-bold mb-3 text-3xl">Add a song and sing it</h1>
+        <p className="mb-6 text-lg text-soft">Turn the singer down, move it to your key, follow the words, record yourself, or blend it with another song.</p>
         <AddMusic onPicked={() => {}} onSearch={() => go("search")} />
       </div>
     );
@@ -43,6 +41,7 @@ export function Library() {
   const shown = songs.filter(FILTERS[filter]!.keep).sort((SORTS[sort] ?? SORTS.added!).order);
   return (
     <>
+      <Abilities />
       <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         {Object.entries(FILTERS).map(([key, { label, keep }]) => (key === "all" || songs.some(keep)) && (
           <Button key={key} size="sm" variant="tab" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</Button>

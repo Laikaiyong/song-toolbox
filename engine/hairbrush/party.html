@@ -17,6 +17,7 @@
   button { height: 44px; padding: 0 18px; font: inherit; font-weight: 600; color: #121212; background: #f3f3f3; border: 0; border-radius: 6px; }
   button:disabled { opacity: .5; }
   :focus-visible { outline: 3px solid #ff6d52; outline-offset: 2px; }
+  a { display: inline-block; padding: 10px 8px; color: inherit; }
   #note { min-height: 24px; margin: 0; color: #ff6d52; font-weight: 600; }
 </style>
 <h1>Pick a song</h1>
@@ -24,6 +25,11 @@
 <label>Find a song <input id="find" type="search"></label>
 <p id="note" role="status"></p>
 <ul id="songs"></ul>
+<h2>Not in the list?</h2>
+<form id="paste">
+  <label>Paste a YouTube, Vimeo or SoundCloud link <input id="link" inputmode="url" autocomplete="off"></label>
+  <button>Sing this link</button> <a id="look" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noreferrer">Find karaoke on YouTube</a>
+</form>
 <h2>Waiting to sing</h2>
 <ol id="queue"></ol>
 <script>
@@ -51,30 +57,40 @@
     at("songs").replaceChildren(...shown.map((song) => {
       const li = row(song.title, song.artist), button = el("button", "Sing");
       button.setAttribute("aria-label", "Sing " + song.title);
-      button.onclick = () => ask(song, button);
+      button.onclick = () => ask({ song_id: song.id }, song.title, button);
       li.append(button);
       return li;
     }));
     if (!shown.length) at("songs").append(el("li", songs.length ? "No song matches." : "No karaoke songs yet."));
   }
-  async function ask(song, button) {
+  async function ask(pick, name, button) {
     const singer = at("singer").value.trim();
     if (!singer) { at("note").textContent = "Write your name first."; at("singer").focus(); return; }
     try { localStorage.singer = singer; } catch {}
     button.disabled = true;
     try {
-      await load("/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ song_id: song.id, singer }) });
-      at("note").textContent = song.title + " is in the queue.";
+      await load("/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pick, singer }) });
+      at("note").textContent = name + " is in the queue.";
+      at("link").value = "";
       await waiting();
     } catch (error) { at("note").textContent = error.message; }
     button.disabled = false;
+    at("note").scrollIntoView({ block: "center" });
   }
+  at("paste").onsubmit = (event) => {
+    event.preventDefault();
+    const link = at("link").value.trim();
+    if (link) ask({ link }, "Your song", event.submitter);
+  };
   async function waiting() {
     const list = await load("/queue");
     at("queue").replaceChildren(...list.map((e, i) => row((i + 1) + ". " + (e.singer || "Someone"), e.title)));
     if (!list.length) at("queue").append(el("li", "Nobody yet. Go first."));
   }
-  at("find").oninput = draw;
+  at("find").oninput = () => {
+    at("look").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(at("find").value + " karaoke");
+    draw();
+  };
   load("/songs").then((list) => { songs = list; draw(); }).catch((e) => { at("note").textContent = e.message; });
   const refresh = () => waiting().catch((e) => { at("note").textContent = e.message; });
   refresh();

@@ -91,6 +91,8 @@ extension AppDelegate: WKNavigationDelegate, WKDownloadDelegate {
     func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
         if action.shouldPerformDownload { return decisionHandler(.download) }
+        // YouTube and the others play inside a frame. The window itself never leaves the app.
+        if action.targetFrame?.isMainFrame == false { return decisionHandler(.allow) }
         if url.host() == engine.address.host() || url.scheme == "blob" || url.scheme == "about" { return decisionHandler(.allow) }
         openOutside(url)
         decisionHandler(.cancel)

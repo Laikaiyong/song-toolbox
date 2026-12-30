@@ -18,6 +18,7 @@ import { Search, searchPath } from "./Search";
 import { SettingsPage } from "./SettingsPage";
 import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
+import { VideoStage } from "./VideoStage";
 
 /** How loud the original singer stays when someone starts to sing. */
 const GUIDE = 0.25;
@@ -28,6 +29,7 @@ export function App() {
   const [singers, setSingers] = useState<QueueEntry[]>([]);
   const [message, setMessage] = useState<{ text: string } | null>(null);
   const [turn, setTurn] = useState<{ number: number; songId: string; singer: string } | null>(null);
+  const [link, setLink] = useState<QueueEntry | null>(null);
   const [adding, setAdding] = useState(false);
   const loadedId = usePlayerPart((s) => s.song?.id);
 
@@ -83,9 +85,17 @@ export function App() {
       songs: songs ?? [], playlists, singers, refresh, setPlaylists, setSingers, say, attempt, sing,
       singNext: () => {
         const next = singers[0];
-        const song = songs?.find((s) => s.id === next?.song_id);
-        if (!next || !song) return;
-        sing(song, next.singer);
+        if (!next) return;
+        if (next.video) {
+          player.close();
+          setTurn(null);
+          setLink(next);
+        } else {
+          const song = songs?.find((s) => s.id === next.song_id);
+          if (!song) return;
+          setLink(null);
+          sing(song, next.singer);
+        }
         void attempt(api.leaveQueue(next.id), setSingers);
       },
       addMusic: () => setAdding(true),
@@ -95,7 +105,7 @@ export function App() {
   const stageSong = turn && songs?.find((s) => s.id === loadedId);
   return (
     <AppContext value={app}>
-      <Shell hidden={Boolean(stageSong)} loading={songs === null} />
+      <Shell hidden={Boolean(stageSong || link)} loading={songs === null} />
       {stageSong && (
         <Stage
           key={`${turn.number}-${stageSong.id}`}
@@ -104,6 +114,7 @@ export function App() {
           onClose={() => { player.setVocals(1); setTurn(null); }}
         />
       )}
+      {link?.video && <VideoStage key={link.id} entry={link} video={link.video} onClose={() => setLink(null)} />}
       {adding && (
         <Dialog title="Add music" onClose={() => setAdding(false)}>
           <AddMusic onPicked={() => setAdding(false)} onSearch={() => { setAdding(false); go("search"); document.getElementById("search")?.focus(); }} />
@@ -181,7 +192,7 @@ function TopBar({ route, onAdd }: { route: Route; onAdd: () => void }) {
           type="search"
           autoComplete="off"
           aria-label="Search your songs and free music"
-          placeholder="Search your songs and free music"
+          placeholder="Search, or paste a link"
           className="h-11! pl-11!"
           value={text}
           onChange={(e) => { setText(e.target.value); go(searchPath(e.target.value), route.page === "search"); }}

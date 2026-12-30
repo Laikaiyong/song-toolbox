@@ -1,28 +1,38 @@
 # Hairbrush
 
-Play, re-key, sing and mix the music you own. No ads, no account, and your music stays on your computer.
+**You already have the songs. This is what you can do on top of them.**
 
-It is free software under the [AGPL-3.0](LICENSE), paid for by donations. No feature is locked.
+Hairbrush turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no ads and no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
 
-## What it does
+![Singing a song, with the original singer turned down and the words lit up in time](docs/singing.png)
 
-- Plays your own files, a whole folder, or free music from small labels on the Internet Archive
-- Favourites, playlists, shuffle, repeat and an up-next list
-- Separates the singer from the music, with a volume control for each
-- Writes down the words and highlights them as they are sung
-- Accepts lyrics you paste, times them, and fills in a chorus the sheet left out
-- Lets you fix any word or line time
-- Changes key and speed live, and suggests a key that fits your voice
-- Repeats one line for practice
-- Mixes up to three songs, matched in key and beat
-- Keeps a queue of singers. Guests scan a code and pick a song on their phone
-- Records you over the music, with levels and timing you can change afterwards
-- Saves as MP3, M4A, FLAC, WAV or OGG
-- Shares lyric timings through an optional server
+## What it adds to a song
 
-## Which songs work
+| You have | Hairbrush gives you |
+|---|---|
+| A song with a singer on it | Separate volumes for the singer and the music, so you can take over or keep a quiet guide |
+| No lyrics | The words written down and lit up in time. Paste the real lyrics to correct them, or fix any word by hand |
+| A song too high or too low | Any key, live, without changing the speed. Sing two notes once and it suggests a key for every song |
+| A line you keep getting wrong | That line on repeat, as slowly as you need |
+| Your own voice | A recording over the music, with levels and timing you can change afterwards |
+| Two or three songs | One mix, matched in key and beat |
+| A room full of friends | A singing queue. They scan a code and pick songs on their phones |
+| A finished mix or recording | MP3, M4A, FLAC, WAV or OGG |
 
-Any song by any artist, if you have the file and it is not copy-protected: bought downloads, your own CDs, your own recordings. Songs saved inside Spotify, Apple Music or YouTube Music are locked to those apps and will not open. See [LEGAL.md](LEGAL.md).
+It is also an ordinary music player, with playlists, favourites, shuffle and an up-next list.
+
+![Your songs, and what you can do with them](docs/songs.png)
+
+## Where songs can come from
+
+| Source | Play in Hairbrush | Everything in the table above |
+|---|---|---|
+| Your own files: downloads you bought, your CDs, your recordings | Yes | Yes |
+| Free music from small labels, searched inside the app | Yes | Yes |
+| YouTube, Vimeo and SoundCloud links | Yes, in the singing queue | No. They play in their own player, unchanged and with their ads |
+| Spotify and Apple Music | No | No. Their songs are locked to their apps |
+
+Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the limits are where they are.
 
 ## Install on a Mac
 
@@ -59,7 +69,7 @@ Donations are not open yet. The links will appear here. Until then, these help j
 
 ## Tested
 
-On an M2 Max Mac, with three CC BY songs by [Josh Woodward](https://www.joshwoodward.com), one song takes about 95 seconds to prepare. Windows, Linux, NVIDIA cards and languages other than English have not been tested.
+On an M2 Max Mac, with three CC BY songs by [Josh Woodward](https://www.joshwoodward.com), who also made the songs and the cover in the pictures, one song takes about 95 seconds to prepare. Windows, Linux, NVIDIA cards and languages other than English have not been tested.
 
 ## Next
 

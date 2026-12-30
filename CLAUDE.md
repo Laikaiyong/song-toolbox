@@ -37,6 +37,8 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 
 ## Learned
 
+- Embedded players are driven with `postMessage`, not the services' scripts, because a script in this page could reach the local API. Vimeo takes `ended` as an event name and reports it as `finish`.
+- WebKit holds microphone requests while the window is covered, so tests must keep it visible.
 - `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.
 - A signed app must not change, so Python bytecode is compiled before signing and the engine runs with `-B`.
 - The engine quits when its input closes (`HAIRBRUSH_CHILD`), so a crashed window never leaves it running.

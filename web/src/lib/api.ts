@@ -32,7 +32,9 @@ export type ArchiveItem = {
   tracks: { name: string; title: string; artist: string; seconds: number }[];
 };
 export type Playlist = { id: string; name: string; songs: string[] };
-export type QueueEntry = { id: string; song_id: string; singer: string; title: string; artist: string };
+export type Video = { service: "youtube" | "vimeo" | "soundcloud"; url: string };
+export type Choice = { song_id: string } | { link: string };
+export type QueueEntry = { id: string; singer: string; title: string; artist: string } & ({ song_id: string; video?: undefined } | { song_id?: undefined; video: Video });
 export type Party = { url: string | null; qr: string | null };
 export type Levels = { voice: number; backing: number; vocals: number; nudge: number };
 export type TakeDetails = { song_id: string; singer: string; start: number; rate: number; semitones: number };
@@ -114,7 +116,7 @@ export const api = {
     download("/export", { tracks, format, title }, `${title}.${format}`),
   models: () => json<{ done: number; total: number }>("GET", "/models"),
   queue: () => json<QueueEntry[]>("GET", "/queue"),
-  joinQueue: (song_id: string, singer: string) => json<QueueEntry[]>("POST", "/queue", { song_id, singer }),
+  joinQueue: (pick: Choice, singer = "") => json<QueueEntry[]>("POST", "/queue", { ...pick, singer }),
   moveInQueue: (id: string, step: -1 | 1) => json<QueueEntry[]>("POST", `/queue/${id}/move`, { step }),
   leaveQueue: (id: string) => json<QueueEntry[]>("DELETE", `/queue/${id}`),
   playlists: () => json<Playlist[]>("GET", "/playlists"),

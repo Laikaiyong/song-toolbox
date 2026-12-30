@@ -4,6 +4,7 @@ import { SongRows } from "@/components/Songs";
 import { Button } from "@/components/ui/button";
 import { api, type ArchiveHit, type ArchiveItem, clock } from "@/lib/api";
 import { go, type Route, useApp } from "@/lib/app";
+import { isLink, karaokeOnYouTube } from "@/lib/embeds";
 import { prepares } from "./AddMusic";
 
 export const searchPath = (query: string, online = false) => `search?q=${encodeURIComponent(query)}${online ? "&online" : ""}`;
@@ -12,6 +13,7 @@ export function Search({ route: { query, online } }: { route: Route }) {
   const { songs } = useApp();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const mine = words.length ? songs.filter((s) => words.every((w) => `${s.title} ${s.artist}`.toLowerCase().includes(w))) : [];
+  if (isLink(query)) return <PastedLink link={query.trim()} />;
   return (
     <div className="space-y-10">
       {words.length > 0 && (
@@ -31,7 +33,29 @@ export function Search({ route: { query, online } }: { route: Route }) {
         {words.length > 0 && !online && <Button variant="secondary" onClick={() => go(searchPath(query, true), true)}>Search free music for “{query}”</Button>}
         {words.length > 0 && online && <Online key={query} query={query} />}
       </section>
+      {words.length > 0 && (
+        <section>
+          <h2 className="font-bold text-xl">Any other song</h2>
+          <p className="mb-4 max-w-xl text-soft">Find a karaoke version on YouTube, copy its link, and paste it into the search box above. It plays here in YouTube’s own player.</p>
+          <a className="inline-flex h-10 items-center rounded-md bg-raised px-4 font-medium hover:bg-line" href={karaokeOnYouTube(query)} target="_blank" rel="noreferrer">Find “{query}” karaoke on YouTube</a>
+        </section>
+      )}
     </div>
+  );
+}
+
+function PastedLink({ link }: { link: string }) {
+  const { attempt, setSingers, say } = useApp();
+  const [busy, setBusy] = useState(false);
+  return (
+    <section>
+      <h1 className="text-2xl font-bold">Sing this link</h1>
+      <p className="mt-1 mb-4 max-w-xl text-soft">Links from YouTube, Vimeo and SoundCloud play in their own player, with their ads if they have any.</p>
+      <Button variant="primary" disabled={busy} onClick={() => {
+        setBusy(true);
+        void attempt(api.joinQueue({ link }), (queue) => { setSingers(queue); say(`${queue.at(-1)!.title} is in the sing queue.`); go("queue"); }).then(() => setBusy(false));
+      }}>{busy ? "Checking the link…" : "Add to the sing queue"}</Button>
+    </section>
   );
 }
 

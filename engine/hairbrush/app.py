@@ -24,7 +24,7 @@ from .party import Party
 from .pipeline import MODEL_BYTES, Engine
 from .playlists import Playlists
 from .recordings import Levels, Recordings, TakeIn
-from .singers import SingerQueue
+from .singers import Pick, SingerQueue
 
 PORT = int(os.environ.get("HAIRBRUSH_PORT", "4870"))
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -67,8 +67,7 @@ class ExportIn(BaseModel):
     title: str = Field(min_length=1, max_length=120)
 
 
-class QueueIn(BaseModel):
-    song_id: str = Field(pattern=r"^[0-9a-f]{16}$")
+class QueueIn(Pick):
     singer: str = Field("", max_length=40)
 
 
@@ -338,7 +337,7 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
     @app.post("/api/queue", status_code=201)
     def join_queue(body: QueueIn):
         try:
-            singers.add(body.song_id, body.singer)
+            singers.add(body, body.singer)
         except ValueError as error:
             raise HTTPException(409, str(error))
         return singers.all()

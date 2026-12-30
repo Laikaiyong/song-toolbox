@@ -32,7 +32,7 @@ export function SongMenu({ song, playlistId, className }: { song: Song; playlist
           return (
             <>
               {ready && <Button variant="menu" onClick={act(() => sing(song))}>Sing</Button>}
-              {ready && <Button variant="menu" onClick={act(() => void attempt(api.joinQueue(song.id, ""), (q) => { setSingers(q); say(`${song.title} is in the sing queue.`); }))}>Add to sing queue</Button>}
+              {ready && <Button variant="menu" onClick={act(() => void attempt(api.joinQueue({ song_id: song.id }), (q) => { setSingers(q); say(`${song.title} is in the sing queue.`); }))}>Add to sing queue</Button>}
               <Button variant="menu" onClick={act(() => { player.playNext(song); say(`${song.title} plays next.`); })}>Play next</Button>
               <Button variant="menu" onClick={act(() => setDialog("playlist"))}>Add to playlist</Button>
               {playlistId && <Button variant="menu" onClick={act(() => void attempt(api.takeOutOfPlaylist(playlistId, song.id), setPlaylists))}>Take out of this playlist</Button>}

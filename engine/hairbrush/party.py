@@ -1,7 +1,7 @@
 """Song requests from phones on the same Wi-Fi.
 
 This is a second, much smaller server. It is off until the user turns it on, and it can
-only list karaoke songs and add to the queue. The main app stays closed to the network.
+only list karaoke songs and add songs or links to the queue. The main app stays closed to the network.
 """
 
 import secrets
@@ -10,22 +10,22 @@ import threading
 import time
 from pathlib import Path
 
+import httpx
 import psutil
 import segno
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import StringConstraints
 from typing import Annotated
 
 from .library import Library
-from .singers import SingerQueue
+from .singers import Pick, SingerQueue
 
 PAGE = Path(__file__).with_name("party.html")
 
 
-class RequestIn(BaseModel):
-    song_id: str = Field(pattern=r"^[0-9a-f]{16}$")
+class RequestIn(Pick):
     singer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
 
@@ -55,11 +55,13 @@ def create_party_app(library: Library, queue: SingerQueue, code: str) -> FastAPI
     def ask(given: str, body: RequestIn):
         check(given)
         try:
-            queue.add(body.song_id, body.singer)
+            queue.add(body, body.singer)
         except KeyError:
             raise HTTPException(404, "That song is no longer available.")
         except ValueError as error:
             raise HTTPException(409, str(error))
+        except httpx.HTTPError:
+            raise HTTPException(502, "That service did not answer. Try again.")
         return {"ok": True}
 
     return app

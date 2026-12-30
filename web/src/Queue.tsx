@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { api, type Party, type QueueEntry } from "@/lib/api";
 import { useApp } from "@/lib/app";
+import { EMBEDS } from "@/lib/embeds";
 
 export function Queue() {
   const { songs: all, singers: queue, setSingers: setQueue, singNext } = useApp();
@@ -11,6 +12,7 @@ export function Queue() {
   const [note, setNote] = useState<string | null>(null);
   const [party, setParty] = useState<Party | null>(null);
   const [songId, setSongId] = useState("");
+  const [link, setLink] = useState("");
   const [singer, setSinger] = useState("");
 
   const run = (work: Promise<QueueEntry[]>) => work.then((q) => { setQueue(q); setNote(null); }, (e: Error) => setNote(e.message));
@@ -26,15 +28,17 @@ export function Queue() {
         </div>
         <form className="mt-4 flex flex-wrap gap-2" onSubmit={(e) => {
           e.preventDefault();
-          void run(api.joinQueue(songId, singer)).then(() => setSongId(""));
+          void run(api.joinQueue(link.trim() ? { link } : { song_id: songId }, singer).then((q) => { setSongId(""); setLink(""); return q; }));
         }}>
           <Input aria-label="Singer" placeholder="Singer" maxLength={40} className="max-w-36" value={singer} onChange={(e) => setSinger(e.target.value)} />
-          <Select aria-label="Song" className="min-w-0 flex-1 basis-40" value={songId} onChange={(e) => setSongId(e.target.value)}>
+          <Select aria-label="Song" className="min-w-0 flex-1 basis-40" value={songId} onChange={(e) => { setSongId(e.target.value); setLink(""); }}>
             <option value="" disabled>{songs.length ? "Choose a song" : "No karaoke songs yet"}</option>
             {songs.map((s) => <option key={s.id} value={s.id}>{s.title}, {s.artist}</option>)}
           </Select>
-          <Button type="submit" variant="outline" disabled={!songId}>Add</Button>
+          <Input aria-label="Link" inputMode="url" placeholder="or paste a link" maxLength={500} className="min-w-0 flex-1 basis-64" value={link} onChange={(e) => { setLink(e.target.value); setSongId(""); }} />
+          <Button type="submit" variant="outline" disabled={!songId && !link.trim()}>Add</Button>
         </form>
+        <p className="mt-2 text-sm text-soft">Links from YouTube, Vimeo and SoundCloud work.</p>
         <p role="status" className="min-h-6 py-2 text-bad">{note}</p>
         <ol className="divide-y divide-line border-y border-line empty:border-0">
           {queue.map((entry, i) => (
@@ -42,7 +46,7 @@ export function Queue() {
               <span className="w-8 font-semibold text-accent tabular-nums">{i + 1}</span>
               <p className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{entry.singer || "Anyone"}</span>
-                <span className="block truncate text-sm text-soft">{entry.title}, {entry.artist}</span>
+                <span className="block truncate text-sm text-soft">{entry.title}, {entry.artist}{entry.video && ` (${EMBEDS[entry.video.service].name})`}</span>
               </p>
               <Button size="icon" aria-label={`Move ${entry.title} up`} disabled={i === 0} onClick={() => void run(api.moveInQueue(entry.id, -1))}><ArrowUp size={18} /></Button>
               <Button size="icon" aria-label={`Move ${entry.title} down`} disabled={i === queue.length - 1} onClick={() => void run(api.moveInQueue(entry.id, 1))}><ArrowDown size={18} /></Button>
@@ -59,7 +63,7 @@ export function Queue() {
           <>
             <img src={party.qr!} alt="Code that opens the request page" className="mt-3 w-full max-w-60 bg-white p-2" />
             <p className="mt-2 text-sm break-all">{party.url}</p>
-            <p className="mt-2 text-sm text-soft">Phones must be on the same Wi-Fi. They can only see karaoke songs and join the queue.</p>
+            <p className="mt-2 text-sm text-soft">Phones must be on the same Wi-Fi. They can only see karaoke songs, paste links and join the queue.</p>
             <Button className="mt-3" variant="secondary" onClick={() => void phones(api.closeParty())}>Stop phone requests</Button>
           </>
         ) : (
