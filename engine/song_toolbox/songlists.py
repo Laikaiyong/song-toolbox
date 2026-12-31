@@ -7,7 +7,9 @@ import re
 import unicodedata
 import zipfile
 from functools import lru_cache
-from pathlib import PurePath
+from pathlib import Path, PurePath
+
+import opencc
 
 MOST_SONGS = 10_000
 MOST_BYTES = 50_000_000
@@ -132,10 +134,26 @@ def _checked(lists: list) -> list[dict]:
 SAME_SONG = r"(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?remaster(?:ed)?(?:\s+\d{4})?(?:\s+version)?|(?:album|single)\s+version|radio\s+edit|mono|stereo|explicit"
 
 
+@lru_cache(maxsize=1)
+def _simplified() -> opencc.OpenCC:
+    return opencc.OpenCC("t2s")
+
+
+@lru_cache(maxsize=1)
+def _known_artists() -> dict[str, set[str]]:
+    """Which artists a name can mean. Singers with a Chinese name are often listed under an English one."""
+    known: dict[str, set[str]] = {}
+    lines = (Path(__file__).parent / "artists.txt").read_text(encoding="utf-8").splitlines()
+    for number, names in enumerate(lines):
+        for name in names.split("\t"):
+            known.setdefault(key(name), set()).add(f"#{number}")
+    return known
+
+
 @lru_cache(maxsize=100_000)
 def key(text: str) -> str:
-    """A name without case, accents or punctuation, so two spellings of it compare equal."""
-    plain = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+    """A name without case, accents or punctuation, and in simplified Chinese, so two spellings of it compare equal."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", _simplified().convert(text.casefold())) if not unicodedata.combining(c))
     return "".join(c for c in plain if c.isalnum()) or text.casefold().strip()
 
 
@@ -148,7 +166,13 @@ def title_key(title: str) -> str:
 @lru_cache(maxsize=100_000)
 def artist_keys(artist: str) -> frozenset[str]:
     names = re.split(r"\s*[,;&/]\s*|\s+(?:and|feat\.?|ft\.?|featuring|x)\s+", artist, flags=re.I)
-    return frozenset(key(re.sub(r"^the\s+", "", n, flags=re.I)) for n in names if n.strip())
+    keys = {key(re.sub(r"^the\s+", "", n, flags=re.I)) for n in names if n.strip()}
+    for name in names:
+        # "周杰倫 Jay Chou" is one artist with both names.
+        chinese, other = "".join(re.findall(r"[\u4e00-\u9fff]+", name)), re.sub(r"[\u4e00-\u9fff]+", " ", name)
+        if len(chinese) > 1 and sum(c.isalnum() for c in other) > 1:
+            keys |= {key(chinese), key(other)}
+    return frozenset(keys.union(*(_known_artists().get(k, ()) for k in keys)))
 
 
 class Shelf:
@@ -156,8 +180,14 @@ class Shelf:
 
     def __init__(self, songs: list[dict]):
         self.by_title: dict[str, list[dict]] = {}
+        self.untagged: dict[str, list[tuple[str, str]]] = {}
         for song in songs:
             self.by_title.setdefault(title_key(song["title"]), []).append(song)
+            # Files without tags are often called "artist - song".
+            if song["artist"] == "Unknown artist" and " - " in song["title"]:
+                first, second = song["title"].split(" - ", 1)
+                self.untagged.setdefault(title_key(second), []).append((first, song["id"]))
+                self.untagged.setdefault(title_key(first), []).append((second, song["id"]))
 
     def find(self, title: str, artist: str) -> str | None:
         """The song's id. Typed lists come as "artist - song" or "song - artist", so both ways are tried."""
@@ -167,7 +197,9 @@ class Shelf:
         for song in self.by_title.get(title_key(title), []):
             if not artist or artist_keys(artist) & artist_keys(song["artist"]):
                 return song["id"]
-        # Files without tags are often called "artist - song".
+        for name, song_id in self.untagged.get(title_key(title), []) if artist else ():
+            if artist_keys(artist) & artist_keys(name):
+                return song_id
         for name in (f"{artist} {title}", f"{title} {artist}") if artist else ():
             for song in self.by_title.get(title_key(name), []):
                 if song["artist"] == "Unknown artist":

@@ -1,10 +1,11 @@
 import { X } from "lucide-react";
 import { useState } from "react";
+import { KaraokeSearch } from "@/components/KaraokeSearch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type Playlist, type WantedSong } from "@/lib/api";
 import { useApp } from "@/lib/app";
-import { EMBEDS, karaokeOnYouTube } from "@/lib/embeds";
+import { EMBEDS } from "@/lib/embeds";
 
 const PAGE = 100;
 
@@ -53,7 +54,7 @@ function Row({ playlist, song }: { playlist: Playlist; song: WantedSong }) {
       </div>
       {linking && !song.video && (
         <form className="mt-2 mb-1 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(api.linkWanted(playlist.id, song.id, link), setPlaylists); }}>
-          <a className="inline-flex h-10 items-center rounded-md bg-raised px-4 font-medium hover:bg-line" href={karaokeOnYouTube(`${song.artist} ${song.title}`.trim())} target="_blank" rel="noreferrer">Search YouTube</a>
+          <KaraokeSearch song={`${song.artist} ${song.title}`.trim()}>Search YouTube</KaraokeSearch>
           <Input aria-label={`Karaoke link for ${song.title}`} inputMode="url" placeholder="then paste the link" maxLength={500} className="min-w-0 flex-1 basis-56" value={link} onChange={(e) => setLink(e.target.value)} />
           <Button type="submit" variant="primary" disabled={busy || !link.trim()}>{busy ? "Checking…" : "Save"}</Button>
         </form>

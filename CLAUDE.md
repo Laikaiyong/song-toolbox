@@ -51,6 +51,8 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 
 - Embedded players are driven with `postMessage`, not the services' scripts, because a script in this page could reach the local API. Vimeo takes `ended` as an event name and reports it as `finish`.
 - Spotify's data download was read from other projects' parsers, not from a real file. `songlists.py` expects `Playlist1.json` with `items[].track.trackName`, and `YourLibrary.json` with `tracks[].track`.
+- `engine/song_toolbox/artists.txt` pairs Chinese singers' names with their English ones, so "Jay Chou" finds 周杰倫. `engine/tools/artist_names.py` makes it from Wikidata.
+- YouTube's `oembed` accepts videos that their owner blocks in other players. Only the player knows, and sends `onError` 150 as it loads. `LinkCheck` shows each queued video once to find out.
 - `AppDelegate` decides which files the Mac app can open. A new `<input type="file">` type must be added there too.
 - WebKit holds microphone requests while the window is covered, so tests must keep it visible.
 - `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.

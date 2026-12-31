@@ -1,10 +1,11 @@
 import { ArrowLeft, Download } from "lucide-react";
 import { useEffect, useState } from "react";
+import { KaraokeSearch } from "@/components/KaraokeSearch";
 import { SongRows } from "@/components/Songs";
 import { Button } from "@/components/ui/button";
 import { api, type ArchiveHit, type ArchiveItem, clock } from "@/lib/api";
 import { go, type Route, useApp } from "@/lib/app";
-import { isLink, karaokeOnYouTube } from "@/lib/embeds";
+import { isLink } from "@/lib/embeds";
 import { prepares } from "./AddMusic";
 
 export const searchPath = (query: string, online = false) => `search?q=${encodeURIComponent(query)}${online ? "&online" : ""}`;
@@ -37,7 +38,7 @@ export function Search({ route: { query, online } }: { route: Route }) {
         <section>
           <h2 className="font-bold text-xl">Any other song</h2>
           <p className="mb-4 max-w-xl text-soft">Find a karaoke version on YouTube, copy its link, and paste it into the search box above. It plays here in YouTube’s own player.</p>
-          <a className="inline-flex h-10 items-center rounded-md bg-raised px-4 font-medium hover:bg-line" href={karaokeOnYouTube(query)} target="_blank" rel="noreferrer">Find “{query}” karaoke on YouTube</a>
+          <KaraokeSearch song={query}>Find “{query}” karaoke on YouTube</KaraokeSearch>
         </section>
       )}
     </div>

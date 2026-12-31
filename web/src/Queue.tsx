@@ -1,10 +1,14 @@
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { KaraokeSearch } from "@/components/KaraokeSearch";
+import { LinkCheck } from "@/components/LinkCheck";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { api, type Party, type QueueEntry } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { EMBEDS } from "@/lib/embeds";
+
+const CHECKED = new Map<string, "fine" | "refused">();
 
 export function Queue() {
   const { songs: all, singers: queue, setSingers: setQueue, singNext } = useApp();
@@ -14,6 +18,9 @@ export function Queue() {
   const [songId, setSongId] = useState("");
   const [link, setLink] = useState("");
   const [singer, setSinger] = useState("");
+
+  const [checked, setChecked] = useState(CHECKED);
+  const unchecked = queue.find((entry) => entry.video && EMBEDS[entry.video.service].refused && !checked.has(entry.video.url));
 
   const run = (work: Promise<QueueEntry[]>) => work.then((q) => { setQueue(q); setNote(null); }, (e: Error) => setNote(e.message));
   const phones = (work: Promise<Party>) => work.then((p) => { setParty(p); setNote(null); }, (e: Error) => setNote(e.message));
@@ -47,13 +54,18 @@ export function Queue() {
               <p className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{entry.singer || "Anyone"}</span>
                 <span className="block truncate text-sm text-soft">{entry.title}, {entry.artist}{entry.video && ` (${EMBEDS[entry.video.service].name})`}</span>
+                {entry.video && checked.get(entry.video.url) === "refused" && <span className="block text-sm text-bad">The owner only lets this play on {EMBEDS[entry.video.service].name}. Add a karaoke version instead.</span>}
               </p>
+              {entry.video && checked.get(entry.video.url) === "refused" && <KaraokeSearch song={entry.title} />}
               <Button size="icon" aria-label={`Move ${entry.title} up`} disabled={i === 0} onClick={() => void run(api.moveInQueue(entry.id, -1))}><ArrowUp size={18} /></Button>
               <Button size="icon" aria-label={`Move ${entry.title} down`} disabled={i === queue.length - 1} onClick={() => void run(api.moveInQueue(entry.id, 1))}><ArrowDown size={18} /></Button>
               <Button size="icon" aria-label={`Take ${entry.title} out of the queue`} onClick={() => void run(api.leaveQueue(entry.id))}><X size={18} /></Button>
             </li>
           ))}
         </ol>
+        {unchecked?.video && (
+          <LinkCheck key={unchecked.video.url} title={unchecked.title} video={unchecked.video} onDone={(result) => setChecked(new Map(CHECKED.set(unchecked.video.url, result)))} />
+        )}
         {queue.length === 0 && <p className="text-soft">Nobody is waiting. Add a singer here, or let people add songs from their phones.</p>}
       </section>
 

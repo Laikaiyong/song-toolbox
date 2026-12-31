@@ -4,19 +4,22 @@ type Message = { event?: string; method?: string; info?: unknown };
 type Embed = {
   name: string;
   origin: string;
-  src: (url: URL) => string;
+  src: (url: URL, autoplay: boolean) => string;
   /** Asks the player to report what happens. Sent as a message, so no outside script runs in this page. */
   hello: object;
   ended: (message: Message) => boolean;
+  /** The owner does not let it play outside the service. The player says so as soon as it loads. */
+  refused?: (message: Message) => boolean;
 };
 
 export const EMBEDS: Record<Video["service"], Embed> = {
   youtube: {
     name: "YouTube",
     origin: "https://www.youtube.com",
-    src: (url) => `https://www.youtube.com/embed/${url.searchParams.get("v")}?${new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin })}`,
+    src: (url, autoplay) => `https://www.youtube.com/embed/${url.searchParams.get("v")}?${new URLSearchParams({ autoplay: autoplay ? "1" : "0", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin })}`,
     hello: { event: "listening", id: 1, channel: "widget" },
     ended: ({ event, info }) => (event === "onStateChange" ? info : (info as { playerState?: number } | undefined)?.playerState) === 0,
+    refused: ({ event, info }) => event === "onError" && (info === 101 || info === 150),
   },
   vimeo: {
     name: "Vimeo",
@@ -39,4 +42,8 @@ export const EMBEDS: Record<Video["service"], Embed> = {
 };
 
 export const isLink = (text: string) => /^(https?:\/\/|www\.)\S+$/i.test(text.trim());
-export const karaokeOnYouTube = (query: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} karaoke`)}`;
+/** Takes words such as "Official Music Video" out, so a video's title finds karaoke versions of its song. */
+export const karaokeOnYouTube = (query: string) => {
+  const song = query.replace(/official|(music|lyrics?) video|\bMV\b|\blyrics?\b|官方|完整版|歌[詞词]版?|[【】《》()[\]|-]/gi, " ").replace(/\s+/g, " ").trim();
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song || query} karaoke`)}`;
+};

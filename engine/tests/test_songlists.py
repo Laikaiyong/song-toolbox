@@ -78,6 +78,13 @@ def test_a_zip_that_unpacks_too_large_is_refused(monkeypatch):
     (("Africa", "Toto"), ("Toto - Africa", "Unknown artist")),
     (("Toto", "Africa"), ("Africa", "Toto")),
     (("晴天", "周杰倫"), ("晴天", "周杰倫")),
+    (("晴天", "周杰倫"), ("晴天", "周杰伦")),
+    (("晴天", "Jay Chou"), ("晴天", "周杰倫")),
+    (("江南", "JJ Lin"), ("江南", "林俊傑")),
+    (("醜八怪", "薛之謙"), ("丑八怪", "薛之谦")),
+    (("演員", "Joker Xue"), ("演员", "薛之谦")),
+    (("晴天", "Jay Chou"), ("周杰倫 - 晴天", "Unknown artist")),
+    (("晴天", "Jay Chou"), ("晴天", "周杰倫 Jay Chou")),
 ])
 def test_the_same_song_is_found(wanted, have):
     assert Shelf([song(*have)]).find(*wanted) == "x"
@@ -88,6 +95,8 @@ def test_the_same_song_is_found(wanted, have):
     (("Dreams - Live", "Fleetwood Mac"), ("Dreams", "Fleetwood Mac")),
     (("Africa", "Toto"), ("Africa", "Unknown artist")),
     (("???", "A"), ("!!!", "A")),
+    (("晴天", "Jay Chou"), ("晴天", "林俊傑")),
+    (("Toto", ""), ("Toto - Africa", "Unknown artist")),
 ])
 def test_a_different_song_is_not(wanted, have):
     assert Shelf([song(*have)]).find(*wanted) is None

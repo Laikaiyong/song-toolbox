@@ -5,3 +5,5 @@
 - Rubber Band, inside `pedalboard`, under the GPL. Source code: https://github.com/spotify/pedalboard.
 - Signalsmith Stretch, under the MIT licence.
 - Archivo, under the SIL Open Font License.
+- OpenCC's Chinese character tables, under the Apache License 2.0.
+- Artist names from Wikidata, in the public domain (CC0).
