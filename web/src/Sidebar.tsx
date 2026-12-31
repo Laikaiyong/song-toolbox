@@ -1,4 +1,4 @@
-import { AudioLines, Disc3, Heart, Library, type LucideIcon, MicVocal, Plus, SlidersHorizontal } from "lucide-react";
+import { AudioLines, Disc3, Heart, Import, Library, type LucideIcon, MicVocal, Plus, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { FAVOURITES, go, type Route, useApp } from "@/lib/app";
@@ -24,12 +24,12 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 export function Sidebar({ route }: { route: Route }) {
-  const { songs, playlists, singers, setPlaylists, attempt } = useApp();
+  const { songs, playlists, singers, setPlaylists, attempt, bringPlaylists } = useApp();
   const have = new Set(songs.map((s) => s.id));
   const here = (page: string, id = "") => (route.page === page && route.id === id ? "page" : undefined);
   const lists = [
     { id: FAVOURITES, name: "Favourites", count: songs.filter((s) => s.favourite).length },
-    ...playlists.map((p) => ({ id: p.id, name: p.name, count: p.songs.filter((id) => have.has(id)).length })),
+    ...playlists.map((p) => ({ id: p.id, name: p.name, count: p.songs.filter((id) => have.has(id)).length + p.wanted.length })),
   ];
   const create = () => {
     const names = new Set(playlists.map((p) => p.name));
@@ -40,7 +40,7 @@ export function Sidebar({ route }: { route: Route }) {
 
   return (
     <nav aria-label="Main" className="flex w-44 shrink-0 flex-col border-r border-line bg-side px-3 py-4 lg:w-56">
-      <a href="#/songs" className="mb-5 flex items-center gap-2 px-2 text-lg font-bold"><Logo className="h-7 w-7 shrink-0" /> Song Toolbox</a>
+      <a href="#/songs" className="mb-5 flex items-center gap-1.5 px-1 font-bold whitespace-nowrap lg:gap-2 lg:px-2 lg:text-lg"><Logo className="h-6 w-6 shrink-0 lg:h-7 lg:w-7" /> Song Toolbox</a>
       <ul className="space-y-0.5">
         {PAGES.map(([page, label, Icon]) => (
           <li key={page}>
@@ -63,7 +63,8 @@ export function Sidebar({ route }: { route: Route }) {
         ))}
       </ul>
       <Button size="sm" className="mt-1 self-start px-2.5! font-normal! text-soft" onClick={create}><Plus size={16} /> New playlist</Button>
-      <a href={SUPPORT} target="_blank" rel="noreferrer" className={`${link} mt-auto`}><Heart size={18} className="shrink-0" /> Support this app</a>
+      <Button size="sm" className="self-start px-2.5! font-normal! text-soft" onClick={bringPlaylists}><Import size={16} /> Bring playlists</Button>
+      <a href={SUPPORT} target="_blank" rel="noreferrer" className={`${link} mt-auto`}><Heart size={18} className="shrink-0" /> Support us</a>
     </nav>
   );
 }

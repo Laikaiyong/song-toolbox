@@ -1,6 +1,6 @@
 # Song Toolbox
 
-Free, donation-only karaoke and mixing app for music the user owns. Source is public at github.com/Laikaiyong/song-toolbox. No release has been published.
+Free, donation-only karaoke and mixing app for music the user owns. Source is public at github.com/Laikaiyong/song-toolbox. Installers are on its Releases page.
 
 - `engine/`: Python, FastAPI. Local app and audio work. Also serves `web/dist`
 - `web/`: React, Vite, Tailwind. Live key and speed with Signalsmith Stretch in an AudioWorklet
@@ -25,7 +25,7 @@ Mac app:
 ./packaging/mac/check.sh <library>    # drives the built app with a pretend microphone. Needs one song ready to sing
 ```
 
-There is no deploy. The app runs on the user's computer.
+There is no deploy. The app runs on the user's computer. To release: build, run `check.sh`, then `gh release create v<version>` with the DMG.
 
 ## Stack choice
 
@@ -38,6 +38,8 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 ## Learned
 
 - Embedded players are driven with `postMessage`, not the services' scripts, because a script in this page could reach the local API. Vimeo takes `ended` as an event name and reports it as `finish`.
+- Spotify's data download was read from other projects' parsers, not from a real file. `songlists.py` expects `Playlist1.json` with `items[].track.trackName`, and `YourLibrary.json` with `tracks[].track`.
+- `AppDelegate` decides which files the Mac app can open. A new `<input type="file">` type must be added there too.
 - WebKit holds microphone requests while the window is covered, so tests must keep it visible.
 - `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.
 - A signed app must not change, so Python bytecode is compiled before signing and the engine runs with `-B`.

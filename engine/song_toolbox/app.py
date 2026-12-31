@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from . import lyrics as ly
-from . import covers, music, render, sources
+from . import covers, links, music, render, songlists, sources
 from .library import Library, NotPlayable, write_json
 from .party import Party
 from .pipeline import MODEL_BYTES, Engine
@@ -44,6 +44,23 @@ class DetailsIn(BaseModel):
 
 class PlaylistIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+
+
+class NamedSong(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    artist: str = Field("", max_length=200)
+
+
+class NamedList(PlaylistIn):
+    songs: list[NamedSong] = Field(min_length=1, max_length=songlists.MOST_SONGS)
+
+
+class BringIn(BaseModel):
+    lists: list[NamedList] = Field(min_length=1, max_length=2000)
+
+
+class LinkIn(BaseModel):
+    link: str = Field(min_length=1, max_length=500)
 
 
 class SheetIn(BaseModel):
@@ -359,6 +376,40 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
     @app.post("/api/playlists", status_code=201)
     def create_playlist(body: PlaylistIn):
         return playlists.create(body.name)
+
+    @app.post("/api/playlists/read")
+    def read_lists(file: UploadFile | None = None, text: str = Form("", max_length=1_000_000)):
+        """Shows what is in a list from another app, before anything is kept."""
+        try:
+            if file:
+                data = file.file.read(songlists.MOST_BYTES + 1)
+                if len(data) > songlists.MOST_BYTES:
+                    raise songlists.BadList("That file is too large to be a list of songs.")
+                found = songlists.read_file(file.filename or "Playlist.txt", data)
+            else:
+                found = songlists.read_text(text)
+        except songlists.BadList as error:
+            raise HTTPException(422, str(error))
+        shelf = songlists.Shelf(library.all())
+        return [item | {"here": sum(shelf.find(**song) is not None for song in item["songs"])} for item in found]
+
+    @app.post("/api/playlists/bring", status_code=201)
+    def bring_lists(body: BringIn):
+        added = playlists.bring([item.model_dump() for item in body.lists])
+        return {"added": added, "playlists": playlists.all()}
+
+    @app.put("/api/playlists/{playlist_id}/wanted/{wanted_id}")
+    def link_wanted(playlist_id: str, wanted_id: str, body: LinkIn):
+        try:
+            playlists.link_wanted(playlist_id, wanted_id, body.link)
+        except links.BadLink as error:
+            raise HTTPException(422, str(error))
+        return playlists.all()
+
+    @app.delete("/api/playlists/{playlist_id}/wanted/{wanted_id}")
+    def drop_wanted(playlist_id: str, wanted_id: str):
+        playlists.drop_wanted(playlist_id, wanted_id)
+        return playlists.all()
 
     @app.patch("/api/playlists/{playlist_id}")
     def rename_playlist(playlist_id: str, body: PlaylistIn):

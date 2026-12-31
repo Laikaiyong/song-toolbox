@@ -15,6 +15,7 @@ export type App = {
   sing: (song: Song, singer?: string) => void;
   singNext: () => void;
   addMusic: () => void;
+  bringPlaylists: () => void;
 };
 
 export const AppContext = createContext<App | null>(null);

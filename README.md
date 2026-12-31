@@ -16,6 +16,7 @@ Song Toolbox turns a normal song file into something you can sing, re-key, pract
 | A line you keep getting wrong | That line on repeat, as slowly as you need |
 | Your own voice | A recording over the music, with levels and timing you can change afterwards |
 | Two or three songs | One mix, matched in key and beat |
+| Playlists on Spotify or Apple Music | The same lists here. Songs you have as files are ready to sing, and the rest wait for a file or a karaoke video |
 | A room full of friends | A singing queue. They scan a code and pick songs on their phones |
 | A finished mix or recording | MP3, M4A, FLAC, WAV or OGG |
 
@@ -30,19 +31,21 @@ It is also an ordinary music player, with playlists, favourites, shuffle and an 
 | Your own files: downloads you bought, your CDs, your recordings | Yes | Yes |
 | Free music from small labels, searched inside the app | Yes | Yes |
 | YouTube, Vimeo and SoundCloud links | Yes, in the singing queue | No. They play in their own player, unchanged and with their ads |
-| Spotify and Apple Music | No | No. Their songs are locked to their apps |
+| Spotify and Apple Music | Your playlists, as lists of song names | No. The music is locked to their apps |
 
 Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the limits are where they are.
 
 ## Install on a Mac
 
-Needs Apple Silicon and macOS 14 or newer. Open the DMG and drag Song Toolbox to Applications. There is no release to download yet, so build it first:
+Needs Apple Silicon and macOS 14 or newer.
 
-```bash
-./packaging/mac/build.sh       # writes build/mac/Song-Toolbox-<version>-apple-silicon.dmg
-```
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 475 MB.
+2. Open it and drag Song Toolbox to Applications.
+3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 
-Without a paid Apple Developer ID, macOS blocks the app the first time on other Macs. Go to System Settings, Privacy and Security, and choose Open Anyway.
+The first karaoke song also downloads about 2.5 GB of models.
+
+To build the installer yourself, run `./packaging/mac/build.sh`. It writes to `build/mac`.
 
 ## Run it from source
 
@@ -53,7 +56,7 @@ You need [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io) and [ffmpeg](
 cd engine && uv run song-toolbox
 ```
 
-Your browser opens at http://127.0.0.1:4870. The first karaoke song downloads about 2.5 GB of models. Songs are kept in `~/Song Toolbox`.
+Your browser opens at http://127.0.0.1:4870. Songs are kept in `~/Song Toolbox`.
 
 To run a lyrics server: `cd lyrics-server && ADMIN_TOKEN=... uv run python server.py`. Read [LEGAL.md](LEGAL.md) before you make one public.
 

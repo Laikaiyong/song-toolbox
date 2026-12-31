@@ -130,7 +130,7 @@ extension AppDelegate: WKUIDelegate {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
         panel.canChooseDirectories = parameters.allowsDirectories
-        panel.allowedContentTypes = [.audio]
+        panel.allowedContentTypes = [.audio, .zip, .json, .commaSeparatedText, .plainText]
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 

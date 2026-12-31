@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { api, type Song } from "@/lib/api";
 import { FAVOURITES, go, useApp } from "@/lib/app";
 import { player } from "@/lib/player";
+import { Wanted } from "./Wanted";
 
 export function PlaylistCover({ songs, favourites, className = "" }: { songs: Song[]; favourites?: boolean; className?: string }) {
   const shape = `aspect-square shrink-0 overflow-hidden rounded ${className}`;
@@ -50,8 +51,10 @@ export function PlaylistPage({ id }: { id: string }) {
         </div>
       </header>
       {list.length ? <SongRows songs={list} playlistId={playlist?.id} /> : (
-        <p className="text-soft">{favourites ? "Press the heart on a song to keep it here." : "Open the menu on any song and choose Add to playlist."}</p>
+        <p className="text-soft">{playlist?.wanted.length ? "None of these songs are on this computer yet." : favourites ? "Press the heart on a song to keep it here." : "Open the menu on any song and choose Add to playlist."}</p>
       )}
+
+      {playlist && playlist.wanted.length > 0 && <Wanted playlist={playlist} />}
 
       {playlist && dialog === "rename" && (
         <Dialog title="Rename playlist" onClose={() => setDialog(null)}>

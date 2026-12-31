@@ -6,6 +6,7 @@ Checked 2026-12-30. These are design rules, not legal advice.
 
 1. **No downloading from Spotify, YouTube, Apple Music or similar.** Their terms forbid it, and projects that did it have been taken down. Being free and open source changes nothing.
 2. **Links play in the service's own player.** `links.py` only reads a title. The player is never covered, changed, hidden or recorded, and it stays at least 200 by 200 pixels, because [YouTube's rules](https://developers.google.com/youtube/terms/required-minimum-functionality) ask for that. Spotify is left out: its rules forbid pairing its music with lyrics or games.
+   Playlists may come from Spotify and Apple Music, as names only. The user brings a file they got from that service, so the app has no Spotify login, uses none of its programming tools and reads no audio.
 3. **Never advertise or suggest illegal use.** In the US, *Cox v. Sony* (2026) limits liability for others' infringement to makers who induce it or who build a service tailored to it. Other countries have their own rules.
 4. **A warning does not move the blame.** It shows good intent. It does not bind a rights owner, and it does not protect something we do ourselves, such as hosting lyrics.
 5. **Only offer music with a licence that allows changes.** `sources.py` accepts CC BY, CC BY-SA and public domain. It reads the licence from the archive, never from the browser. It only accepts the `netlabels` collection, because uploaders elsewhere mark famous commercial songs as open.

@@ -7,6 +7,7 @@ import { api, type Playlist, type QueueEntry, type Song } from "@/lib/api";
 import { type App as AppState, AppContext, go, type Route, useApp, useRoute, WORKING } from "@/lib/app";
 import { player, usePlayerPart } from "@/lib/player";
 import { AddMusic, useAddFiles } from "./AddMusic";
+import { BringPlaylists } from "./BringPlaylists";
 import { Library } from "./Library";
 import { Mix } from "./Mix";
 import { NowPanel } from "./NowPanel";
@@ -31,6 +32,7 @@ export function App() {
   const [turn, setTurn] = useState<{ number: number; songId: string; singer: string } | null>(null);
   const [link, setLink] = useState<QueueEntry | null>(null);
   const [adding, setAdding] = useState(false);
+  const [bringing, setBringing] = useState(false);
   const loadedId = usePlayerPart((s) => s.song?.id);
 
   const say = useCallback((text: string) => setMessage({ text }), []);
@@ -44,7 +46,9 @@ export function App() {
     const timer = setInterval(refresh, 2000);
     return () => clearInterval(timer);
   }, [refresh, working]);
-  useEffect(() => void attempt(api.playlists(), setPlaylists), [attempt]);
+  // A new file can fill a gap in a playlist from another app.
+  const count = songs?.length;
+  useEffect(() => void attempt(api.playlists(), setPlaylists), [attempt, count]);
 
   // Phones add to the queue at any time.
   useEffect(() => {
@@ -99,6 +103,7 @@ export function App() {
         void attempt(api.leaveQueue(next.id), setSingers);
       },
       addMusic: () => setAdding(true),
+      bringPlaylists: () => { setAdding(false); setBringing(true); },
     };
   }, [songs, playlists, singers, refresh, say, attempt]);
 
@@ -120,6 +125,7 @@ export function App() {
           <AddMusic onPicked={() => setAdding(false)} onSearch={() => { setAdding(false); go("search"); document.getElementById("search")?.focus(); }} />
         </Dialog>
       )}
+      {bringing && <BringPlaylists onClose={() => setBringing(false)} />}
       <p role="status" className={message ? "fixed top-3 left-1/2 z-60 max-w-[90vw] -translate-x-1/2 rounded-md bg-text px-5 py-2.5 font-medium text-page shadow-lg shadow-black/30" : "sr-only"}>{message?.text}</p>
     </AppContext>
   );

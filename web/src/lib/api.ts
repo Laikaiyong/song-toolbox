@@ -31,8 +31,10 @@ export type ArchiveItem = {
   licence: string;
   tracks: { name: string; title: string; artist: string; seconds: number }[];
 };
-export type Playlist = { id: string; name: string; songs: string[] };
 export type Video = { service: "youtube" | "vimeo" | "soundcloud"; url: string };
+export type WantedSong = { id: string; title: string; artist: string; video: Video | null };
+export type Playlist = { id: string; name: string; songs: string[]; wanted: WantedSong[] };
+export type FoundList = { name: string; songs: { title: string; artist: string }[]; here: number };
 export type Choice = { song_id: string } | { link: string };
 export type QueueEntry = { id: string; singer: string; title: string; artist: string } & ({ song_id: string; video?: undefined } | { song_id?: undefined; video: Video });
 export type Party = { url: string | null; qr: string | null };
@@ -121,6 +123,14 @@ export const api = {
   leaveQueue: (id: string) => json<QueueEntry[]>("DELETE", `/queue/${id}`),
   playlists: () => json<Playlist[]>("GET", "/playlists"),
   createPlaylist: (name: string) => json<Playlist>("POST", "/playlists", { name }),
+  readLists: (from: File | string) => {
+    const form = new FormData();
+    form.append(typeof from === "string" ? "text" : "file", from);
+    return json<FoundList[]>("POST", "/playlists/read", form);
+  },
+  bringLists: (lists: FoundList[]) => json<{ added: string[]; playlists: Playlist[] }>("POST", "/playlists/bring", { lists }),
+  linkWanted: (id: string, wanted: string, link: string) => json<Playlist[]>("PUT", `/playlists/${id}/wanted/${wanted}`, { link }),
+  dropWanted: (id: string, wanted: string) => json<Playlist[]>("DELETE", `/playlists/${id}/wanted/${wanted}`),
   renamePlaylist: (id: string, name: string) => json<Playlist[]>("PATCH", `/playlists/${id}`, { name }),
   removePlaylist: (id: string) => json<Playlist[]>("DELETE", `/playlists/${id}`),
   addToPlaylist: (id: string, song: string) => json<Playlist[]>("PUT", `/playlists/${id}/songs/${song}`),
