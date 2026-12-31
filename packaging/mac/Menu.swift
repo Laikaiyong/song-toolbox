@@ -7,11 +7,11 @@ func makeMenu() -> NSMenu {
         return item
     }
     let menus: [(String, [NSMenuItem])] = [
-        ("Hairbrush", [
-            item("About Hairbrush", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+        ("Song Toolbox", [
+            item("About Song Toolbox", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
             .separator(),
-            item("Hide Hairbrush", #selector(NSApplication.hide(_:)), "h"),
-            item("Quit Hairbrush", #selector(NSApplication.terminate(_:)), "q"),
+            item("Hide Song Toolbox", #selector(NSApplication.hide(_:)), "h"),
+            item("Quit Song Toolbox", #selector(NSApplication.terminate(_:)), "q"),
         ]),
         // Without this menu, copy and paste do not work in the lyrics box.
         ("Edit", [

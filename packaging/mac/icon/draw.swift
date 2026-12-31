@@ -23,12 +23,15 @@ for points in [16, 32, 128, 256, 512] {
         NSGraphicsContext.current!.cgContext.scaleBy(x: CGFloat(pixels) / 1024, y: CGFloat(pixels) / 1024)
         color(0x181818).setFill()
         NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185).fill()
-        let page = NSGraphicsContext.current!.cgContext
-        page.translateBy(x: 512, y: 512)
-        page.rotate(by: -40 * .pi / 180)
-        shape(-55, -390, 110, 380, 0xFF6D52)
-        shape(-165, -60, 330, 420, 0xF3F3F3)
-        for row in 0..<4 { for column in -1...1 { shape(Double(column) * 80 - 21, Double(row) * 78 + 12, 42, 42, 0x181818) } }
+        color(0xFF6D52).setStroke()
+        let handle = NSBezierPath(roundedRect: NSRect(x: 392, y: 480, width: 240, height: 270), xRadius: 80, yRadius: 80)
+        handle.lineWidth = 56
+        handle.stroke()
+        color(0xF3F3F3).setFill()
+        NSBezierPath(roundedRect: NSRect(x: 232, y: 270, width: 560, height: 380), xRadius: 80, yRadius: 80).fill()
+        for (column, height) in [80.0, 180, 250, 130, 80].enumerated() {
+            shape(Double(column) * 84 + 321, 460 - height / 2, 46, height, 0x181818)
+        }
         let name = "icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png"
         try image.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent(name))
     }

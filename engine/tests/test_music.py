@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from hairbrush import music
+from song_toolbox import music
 
 
 @pytest.mark.parametrize("notes, expected", [([9, 11, 1, 2, 4, 6, 8], (9, "major")), ([0, 2, 3, 5, 7, 8, 10], (0, "minor"))])

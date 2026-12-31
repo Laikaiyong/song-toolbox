@@ -4,10 +4,10 @@ import subprocess
 import pytest
 from fastapi.testclient import TestClient
 
-from hairbrush import lyrics as ly
-from hairbrush.app import PORT, create_app
-from hairbrush.library import Library, write_json
-from hairbrush.pipeline import Engine
+from song_toolbox import lyrics as ly
+from song_toolbox.app import PORT, create_app
+from song_toolbox.library import Library, write_json
+from song_toolbox.pipeline import Engine
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ def test_paste_edit_and_restore_lyrics(client, library, tmp_path):
 def test_export_changes_pitch_and_length(client, tmp_path):
     import numpy as np
 
-    from hairbrush.render import RATE, decode
+    from song_toolbox.render import RATE, decode
 
     song = add(client, tone(tmp_path / "a.wav", hz=440, seconds=4)).json()["id"]
     body = {"title": "Up", "format": "flac", "tracks": [{"id": song, "semitones": 12, "rate": 2, "offset": 1}]}

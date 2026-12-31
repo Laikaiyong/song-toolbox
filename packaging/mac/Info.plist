@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Hairbrush</string>
-  <key>CFBundleIdentifier</key><string>app.hairbrush.desktop</string>
-  <key>CFBundleExecutable</key><string>Hairbrush</string>
-  <key>CFBundleIconFile</key><string>Hairbrush</string>
+  <key>CFBundleName</key><string>Song Toolbox</string>
+  <key>CFBundleIdentifier</key><string>app.songtoolbox.desktop</string>
+  <key>CFBundleExecutable</key><string>Song Toolbox</string>
+  <key>CFBundleIconFile</key><string>Song Toolbox</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>VERSION</string>
   <key>CFBundleVersion</key><string>VERSION</string>
@@ -14,8 +14,8 @@
   <key>LSMultipleInstancesProhibited</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key><string>Free software under the AGPL-3.0</string>
-  <key>NSMicrophoneUsageDescription</key><string>Hairbrush records your singing and finds your voice range. The sound stays on this Mac.</string>
-  <key>NSLocalNetworkUsageDescription</key><string>Hairbrush uses your Wi-Fi so guests can request songs from their phones.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Song Toolbox records your singing and finds your voice range. The sound stays on this Mac.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Song Toolbox uses your Wi-Fi so guests can request songs from their phones.</string>
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>

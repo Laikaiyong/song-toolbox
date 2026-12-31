@@ -9,10 +9,10 @@ import soundfile as sf
 from fastapi.testclient import TestClient
 from test_app import add, client, library, tone  # noqa: F401
 
-from hairbrush.party import create_party_app, pick_address
-from hairbrush.recordings import Recordings
-from hairbrush.render import RATE
-from hairbrush.singers import SingerQueue
+from song_toolbox.party import create_party_app, pick_address
+from song_toolbox.recordings import Recordings
+from song_toolbox.render import RATE
+from song_toolbox.singers import SingerQueue
 
 
 @pytest.fixture

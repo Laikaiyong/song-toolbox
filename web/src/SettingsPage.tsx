@@ -58,7 +58,7 @@ export function SettingsPage() {
   return (
     <div className="max-w-xl">
       <h1 className="font-bold text-2xl">My voice</h1>
-      <p className="mt-1 mb-4 text-soft">Sing the lowest and highest notes that feel easy. Hairbrush then suggests a key for every song. The sound never leaves this computer.</p>
+      <p className="mt-1 mb-4 text-soft">Sing the lowest and highest notes that feel easy. Song Toolbox then suggests a key for every song. The sound never leaves this computer.</p>
       <div className="space-y-3">{row("voice_low", "Lowest easy note")}{row("voice_high", "Highest easy note")}</div>
       {backwards && <p className="mt-2 text-bad">The lowest note is above the highest one. Measure one of them again.</p>}
       <p role="status" className="min-h-8 py-2">{note}</p>

@@ -10,17 +10,15 @@ const PAGES: [string, string, LucideIcon][] = [
   ["mix", "Mix", SlidersHorizontal],
   ["settings", "My voice", AudioLines],
 ];
-const SUPPORT = "https://github.com/Laikaiyong/hairbrush#support-hairbrush";
+const SUPPORT = "https://github.com/Laikaiyong/song-toolbox#support-song-toolbox";
 const link = "flex items-center gap-3 rounded-md px-2.5 py-2 text-soft hover:text-text aria-[current]:bg-raised aria-[current]:font-medium aria-[current]:text-text";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className={className}>
-      <g transform="rotate(40 20 20)">
-        <rect x="17" y="21" width="6" height="19" rx="3" className="fill-accent" />
-        <rect x="10" y="-2" width="20" height="24" rx="10" className="fill-text" />
-        {[4, 10, 16].flatMap((y) => [15.5, 20, 24.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" className="fill-side" />))}
-      </g>
+      <path d="M13 14v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3" fill="none" strokeWidth="3.5" className="stroke-accent" />
+      <rect x="3" y="12" width="34" height="24" rx="5" className="fill-text" />
+      {[5, 11, 15, 8, 5].map((height, i) => <rect key={i} x={8.6 + i * 5} y={24 - height / 2} width="2.8" height={height} rx="1.4" className="fill-side" />)}
     </svg>
   );
 }
@@ -42,7 +40,7 @@ export function Sidebar({ route }: { route: Route }) {
 
   return (
     <nav aria-label="Main" className="flex w-44 shrink-0 flex-col border-r border-line bg-side px-3 py-4 lg:w-56">
-      <a href="#/songs" className="mb-5 flex items-center gap-2 px-2 text-lg font-bold"><Logo className="h-7 w-7 shrink-0" /> Hairbrush</a>
+      <a href="#/songs" className="mb-5 flex items-center gap-2 px-2 text-lg font-bold"><Logo className="h-7 w-7 shrink-0" /> Song Toolbox</a>
       <ul className="space-y-0.5">
         {PAGES.map(([page, label, Icon]) => (
           <li key={page}>
@@ -65,7 +63,7 @@ export function Sidebar({ route }: { route: Route }) {
         ))}
       </ul>
       <Button size="sm" className="mt-1 self-start px-2.5! font-normal! text-soft" onClick={create}><Plus size={16} /> New playlist</Button>
-      <a href={SUPPORT} target="_blank" rel="noreferrer" className={`${link} mt-auto`}><Heart size={18} className="shrink-0" /> Support Hairbrush</a>
+      <a href={SUPPORT} target="_blank" rel="noreferrer" className={`${link} mt-auto`}><Heart size={18} className="shrink-0" /> Support this app</a>
     </nav>
   );
 }

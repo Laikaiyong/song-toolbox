@@ -5,7 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let engine = Engine()
     private var window: NSWindow!
     private(set) var web: WKWebView!
-    private let starting = NSTextField(labelWithString: "Starting Hairbrush…")
+    private let starting = NSTextField(labelWithString: "Starting Song Toolbox…")
 
     func applicationDidFinishLaunching(_: Notification) {
         makeWindow()
@@ -38,13 +38,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 820),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "Hairbrush"
+        window.title = "Song Toolbox"
         window.backgroundColor = NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(white: 0x12 / 255, alpha: 1) : .white }
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 760, height: 560)
         window.center()
-        window.setFrameAutosaveName("Hairbrush")
+        window.setFrameAutosaveName("Song Toolbox")
 
         let content = window.contentView!
         starting.font = .systemFont(ofSize: 17)
@@ -66,8 +66,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func fail() {
         let alert = NSAlert()
-        alert.messageText = "Hairbrush stopped working"
-        alert.informativeText = "Your songs are safe. Open Hairbrush again. If this keeps happening, the log file shows what went wrong."
+        alert.messageText = "Song Toolbox stopped working"
+        alert.informativeText = "Your songs are safe. Open Song Toolbox again. If this keeps happening, the log file shows what went wrong."
         alert.addButton(withTitle: "Quit")
         alert.addButton(withTitle: "Show log file")
         if alert.runModal() == .alertSecondButtonReturn {

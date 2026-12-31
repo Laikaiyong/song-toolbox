@@ -69,7 +69,7 @@ function SmallLyrics({ song }: { song: Song }) {
   if (song.status !== "ready") {
     return (
       <div className="space-y-3 px-4 py-2">
-        <p className="text-soft">This song has no lyrics yet. Hairbrush can write them down and separate the voice.</p>
+        <p className="text-soft">This song has no lyrics yet. Song Toolbox can write them down and separate the voice.</p>
         <SingButton song={song} />
       </div>
     );

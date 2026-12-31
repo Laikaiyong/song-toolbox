@@ -1,14 +1,14 @@
-# Hairbrush
+# Song Toolbox
 
 **You already have the songs. This is what you can do on top of them.**
 
-Hairbrush turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no ads and no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
+Song Toolbox turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no ads and no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
 
 ![Singing a song, with the original singer turned down and the words lit up in time](docs/singing.png)
 
 ## What it adds to a song
 
-| You have | Hairbrush gives you |
+| You have | Song Toolbox gives you |
 |---|---|
 | A song with a singer on it | Separate volumes for the singer and the music, so you can take over or keep a quiet guide |
 | No lyrics | The words written down and lit up in time. Paste the real lyrics to correct them, or fix any word by hand |
@@ -25,7 +25,7 @@ It is also an ordinary music player, with playlists, favourites, shuffle and an 
 
 ## Where songs can come from
 
-| Source | Play in Hairbrush | Everything in the table above |
+| Source | Play in Song Toolbox | Everything in the table above |
 |---|---|---|
 | Your own files: downloads you bought, your CDs, your recordings | Yes | Yes |
 | Free music from small labels, searched inside the app | Yes | Yes |
@@ -36,10 +36,10 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 ## Install on a Mac
 
-Needs Apple Silicon and macOS 14 or newer. Open the DMG and drag Hairbrush to Applications. There is no release to download yet, so build it first:
+Needs Apple Silicon and macOS 14 or newer. Open the DMG and drag Song Toolbox to Applications. There is no release to download yet, so build it first:
 
 ```bash
-./packaging/mac/build.sh       # writes build/mac/Hairbrush-<version>-apple-silicon.dmg
+./packaging/mac/build.sh       # writes build/mac/Song-Toolbox-<version>-apple-silicon.dmg
 ```
 
 Without a paid Apple Developer ID, macOS blocks the app the first time on other Macs. Go to System Settings, Privacy and Security, and choose Open Anyway.
@@ -50,21 +50,21 @@ You need [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io) and [ffmpeg](
 
 ```bash
 (cd web && pnpm install && pnpm build)
-cd engine && uv run hairbrush
+cd engine && uv run song-toolbox
 ```
 
-Your browser opens at http://127.0.0.1:4870. The first karaoke song downloads about 2.5 GB of models. Songs are kept in `~/Hairbrush`.
+Your browser opens at http://127.0.0.1:4870. The first karaoke song downloads about 2.5 GB of models. Songs are kept in `~/Song Toolbox`.
 
 To run a lyrics server: `cd lyrics-server && ADMIN_TOKEN=... uv run python server.py`. Read [LEGAL.md](LEGAL.md) before you make one public.
 
-## Support Hairbrush
+## Support Song Toolbox
 
-Hairbrush is free, and it stays free. Every feature works without paying, and donors get no extra features.
+Song Toolbox is free, and it stays free. Every feature works without paying, and donors get no extra features.
 
 Donations are not open yet. The links will appear here. Until then, these help just as much:
 
 - Star this repository, so others can find it
-- [Report a problem](https://github.com/Laikaiyong/hairbrush/issues), or tell us which song came out badly
+- [Report a problem](https://github.com/Laikaiyong/song-toolbox/issues), or tell us which song came out badly
 - Fix something, or translate it
 
 ## Tested

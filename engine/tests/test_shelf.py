@@ -1,6 +1,6 @@
 import httpx
 import pytest
-from hairbrush import sources
+from song_toolbox import sources
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import APIC, ID3
 from mutagen.mp4 import MP4, MP4Cover

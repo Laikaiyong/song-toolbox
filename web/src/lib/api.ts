@@ -62,7 +62,7 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
     headers: body && !form ? { "content-type": "application/json" } : undefined,
     body: form ? body : body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw new Error("Hairbrush is not running. Start it again, then reload this page.");
+    throw new Error("Song Toolbox is not running. Start it again, then reload this page.");
   });
   if (!response.ok) {
     const detail = await response.json().then((d) => d.detail, () => null);

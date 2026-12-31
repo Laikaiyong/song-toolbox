@@ -60,7 +60,7 @@ class Library:
         if suffix == ".m4p":
             raise NotPlayable(LOCKED.format(name=name))
         if suffix not in AUDIO:
-            raise NotPlayable(f"{name} is not an audio file Hairbrush can open.")
+            raise NotPlayable(f"{name} is not an audio file Song Toolbox can open.")
         with path.open("rb") as f:
             song_id = hashlib.file_digest(f, "sha256").hexdigest()[:16]
         try:

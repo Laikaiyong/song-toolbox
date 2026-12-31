@@ -1,6 +1,6 @@
-# Hairbrush
+# Song Toolbox
 
-Free, donation-only karaoke and mixing app for music the user owns. Source is public at github.com/Laikaiyong/hairbrush. No release has been published.
+Free, donation-only karaoke and mixing app for music the user owns. Source is public at github.com/Laikaiyong/song-toolbox. No release has been published.
 
 - `engine/`: Python, FastAPI. Local app and audio work. Also serves `web/dist`
 - `web/`: React, Vite, Tailwind. Live key and speed with Signalsmith Stretch in an AudioWorklet
@@ -11,7 +11,7 @@ Read `LEGAL.md` before touching sources, lyrics sharing or models.
 ## Commands
 
 ```bash
-cd engine && uv run hairbrush          # app on :4870. HAIRBRUSH_HOME, HAIRBRUSH_NO_BROWSER
+cd engine && uv run song-toolbox          # app on :4870. SONG_TOOLBOX_HOME, SONG_TOOLBOX_NO_BROWSER
 cd engine && uv run pytest -q
 cd lyrics-server && uv run pytest -q
 cd web && pnpm dev                    # needs the engine running
@@ -41,7 +41,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - WebKit holds microphone requests while the window is covered, so tests must keep it visible.
 - `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.
 - A signed app must not change, so Python bytecode is compiled before signing and the engine runs with `-B`.
-- The engine quits when its input closes (`HAIRBRUSH_CHILD`), so a crashed window never leaves it running.
+- The engine quits when its input closes (`SONG_TOOLBOX_CHILD`), so a crashed window never leaves it running.
 - With a VPN on, the default route is not the Wi-Fi address. `party.pick_address` reads the network cards instead.
 - `scrollIntoView` and `scrollTo` return promises in new Chrome. An effect must not return them, or React crashes.
 

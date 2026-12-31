@@ -3,9 +3,9 @@ import pytest
 from fastapi.testclient import TestClient
 from test_app import client, library  # noqa: F401
 
-from hairbrush import links
-from hairbrush.party import create_party_app
-from hairbrush.singers import SingerQueue
+from song_toolbox import links
+from song_toolbox.party import create_party_app
+from song_toolbox.singers import SingerQueue
 
 VIDEO = "https://www.youtube.com/watch?v=M7lc1UVf-VE"
 

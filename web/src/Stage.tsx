@@ -90,7 +90,7 @@ export function Stage({ song, singer, onClose }: Props) {
             <div className="grid h-full place-items-center p-6 text-center">
               <div className="flex flex-col items-center gap-5">
                 <Cover song={song} className="w-[min(40vh,60vw)]" />
-                <p className="max-w-md text-xl">To sing this, Hairbrush first separates the voice and writes down the words.</p>
+                <p className="max-w-md text-xl">To sing this, Song Toolbox first separates the voice and writes down the words.</p>
                 <SingButton song={song} />
               </div>
             </div>

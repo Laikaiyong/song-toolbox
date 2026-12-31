@@ -1,5 +1,5 @@
 [project]
-name = "hairbrush"
+name = "song-toolbox"
 version = "0.1.0"
 description = "Play, re-key, sing and mix the music you own"
 license = "AGPL-3.0-or-later"
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-hairbrush = "hairbrush.app:main"
+song-toolbox = "song_toolbox.app:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

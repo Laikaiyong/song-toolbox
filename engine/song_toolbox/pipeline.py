@@ -12,10 +12,10 @@ from . import lyrics as ly
 from . import music
 from .library import Library, write_json
 
-log = logging.getLogger("hairbrush")
+log = logging.getLogger("song_toolbox")
 # MIT-licensed weights. Demucs weights are research-only, so do not switch to them.
 SEPARATOR = "vocals_mel_band_roformer.ckpt"
-WHISPER = os.environ.get("HAIRBRUSH_WHISPER", "large-v3-turbo")
+WHISPER = os.environ.get("SONG_TOOLBOX_WHISPER", "large-v3-turbo")
 # Size of both downloads, for the progress shown on first use.
 MODEL_BYTES = 2_534_803_303
 BUSY = ("queued", "downloading", "splitting", "listening", "measuring")

@@ -89,7 +89,7 @@ def key(text: str) -> str:
 
 
 def create_app(database: str, admin_token: str | None) -> FastAPI:
-    app = FastAPI(title="Hairbrush lyrics")
+    app = FastAPI(title="Song Toolbox lyrics")
     recent: dict[str, deque[float]] = defaultdict(deque)
 
     def connect():

@@ -26,7 +26,7 @@ from .playlists import Playlists
 from .recordings import Levels, Recordings, TakeIn
 from .singers import Pick, SingerQueue
 
-PORT = int(os.environ.get("HAIRBRUSH_PORT", "4870"))
+PORT = int(os.environ.get("SONG_TOOLBOX_PORT", "4870"))
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
 
@@ -86,7 +86,7 @@ class SettingsIn(BaseModel):
 
 
 def create_app(library: Library, engine: Engine) -> FastAPI:
-    app = FastAPI(title="Hairbrush", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Song Toolbox", docs_url=None, redoc_url=None, openapi_url=None)
     settings_file = library.root / "settings.json"
     singers = SingerQueue(library)
     party = Party(library, singers)
@@ -101,7 +101,7 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
             origin is None or origin.removeprefix("http://") in HOSTS
         )
         if not allowed:
-            return JSONResponse({"detail": "Hairbrush only answers this computer."}, 403)
+            return JSONResponse({"detail": "Song Toolbox only answers this computer."}, 403)
         return await call_next(request)
 
     @app.exception_handler(KeyError)
@@ -318,7 +318,7 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
         return save_file(render.mix(parts), body.title, body.format)
 
     def save_file(audio, title: str, kind: str) -> FileResponse:
-        name = re.sub(r"[^\w -]", "", title).strip() or "Hairbrush"
+        name = re.sub(r"[^\w -]", "", title).strip() or "Song Toolbox"
         folder = library.root / "exports"
         folder.mkdir(exist_ok=True)
         target = folder / f"{name}.{kind}"
@@ -444,13 +444,13 @@ def stop_with_parent() -> None:
 def main() -> None:
     import uvicorn
 
-    if os.environ.get("HAIRBRUSH_CHILD"):
+    if os.environ.get("SONG_TOOLBOX_CHILD"):
         threading.Thread(target=stop_with_parent, daemon=True).start()
 
     logging.basicConfig(level=logging.INFO)
-    library = Library(Path(os.environ.get("HAIRBRUSH_HOME", "~/Hairbrush")).expanduser())
+    library = Library(Path(os.environ.get("SONG_TOOLBOX_HOME", "~/Song Toolbox")).expanduser())
     engine = Engine(library)
     engine.start()
-    if not os.environ.get("HAIRBRUSH_NO_BROWSER"):
+    if not os.environ.get("SONG_TOOLBOX_NO_BROWSER"):
         threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
     uvicorn.run(create_app(library, engine), host="127.0.0.1", port=PORT, log_level="warning")

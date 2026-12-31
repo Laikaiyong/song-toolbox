@@ -38,7 +38,7 @@ export function SongMenu({ song, playlistId, className }: { song: Song; playlist
               {playlistId && <Button variant="menu" onClick={act(() => void attempt(api.takeOutOfPlaylist(playlistId, song.id), setPlaylists))}>Take out of this playlist</Button>}
               <hr className="my-1 border-line" />
               <Button variant="menu" onClick={act(() => setDialog("edit"))}>Edit name and artist</Button>
-              <Button variant="menu" className="text-bad" onClick={act(() => setDialog("remove"))}>Remove from Hairbrush</Button>
+              <Button variant="menu" className="text-bad" onClick={act(() => setDialog("remove"))}>Remove from Song Toolbox</Button>
               {song.source.kind === "archive" && (
                 <p className="px-4 py-2 text-sm text-soft">
                   Free music: <a className="underline" href={song.source.licence} target="_blank" rel="noreferrer">licence</a>, <a className="underline" href={song.source.url} target="_blank" rel="noreferrer">source</a>
@@ -64,7 +64,7 @@ export function SongMenu({ song, playlistId, className }: { song: Song; playlist
       )}
       {dialog === "remove" && (
         <Dialog title={`Remove ${song.title}?`} onClose={done}>
-          <p className="mb-5 text-soft">Hairbrush deletes its copy, the karaoke version and the lyrics. Your original file is not touched.</p>
+          <p className="mb-5 text-soft">Song Toolbox deletes its copy, the karaoke version and the lyrics. Your original file is not touched.</p>
           <div className="flex gap-2">
             <Button variant="primary" onClick={() => {
               if (player.state.song?.id === song.id) player.close();

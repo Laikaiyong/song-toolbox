@@ -46,7 +46,7 @@ export class Recorder {
     const stream = await navigator.mediaDevices
       .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
       .catch(() => {
-        throw new MicrophoneError("The microphone is not available. Allow Hairbrush to use it, then try again.");
+        throw new MicrophoneError("The microphone is not available. Allow Song Toolbox to use it, then try again.");
       });
     ready ??= context.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSOR], { type: "text/javascript" })));
     await ready;

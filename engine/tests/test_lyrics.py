@@ -1,4 +1,4 @@
-from hairbrush import lyrics as ly
+from song_toolbox import lyrics as ly
 
 
 def heard(*lines: str) -> list[ly.Line]:

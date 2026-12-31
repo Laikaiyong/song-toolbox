@@ -13,12 +13,12 @@ final class Engine {
     init() {
         port = Engine.freePort()
         let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-        log = library.appendingPathComponent("Logs/Hairbrush.log")
+        log = library.appendingPathComponent("Logs/Song Toolbox.log")
     }
 
     func start(onExit: @escaping () -> Void) throws {
         let resources = Bundle.main.resourceURL!
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Hairbrush")
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Song Toolbox")
         try FileManager.default.createDirectory(at: caches, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: log.path, contents: nil)
@@ -26,14 +26,14 @@ final class Engine {
 
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = resources.appendingPathComponent("bin").path + ":/usr/bin:/bin"
-        environment["HAIRBRUSH_PORT"] = String(port)
-        environment["HAIRBRUSH_NO_BROWSER"] = "1"
-        environment["HAIRBRUSH_CHILD"] = "1"
+        environment["SONG_TOOLBOX_PORT"] = String(port)
+        environment["SONG_TOOLBOX_NO_BROWSER"] = "1"
+        environment["SONG_TOOLBOX_CHILD"] = "1"
         environment["NUMBA_CACHE_DIR"] = caches.path
 
         process.executableURL = resources.appendingPathComponent("python/bin/python3.12")
         // -I ignores the user's own Python set-up. -B keeps the signed app unchanged.
-        process.arguments = ["-I", "-B", "-c", "from hairbrush.app import main; main()"]
+        process.arguments = ["-I", "-B", "-c", "from song_toolbox.app import main; main()"]
         process.environment = environment
         process.standardInput = input
         process.standardOutput = output
