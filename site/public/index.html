@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song Toolbox: sing, re-key, record and mix your own songs</title>
+<meta name="description" content="A free, open-source Mac app. Turn the singer down, follow the words, move any song to your key, record yourself and mix songs. No ads and no account.">
+<link rel="canonical" href="https://songtoolbox.vandycklai.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://songtoolbox.vandycklai.com/">
+<meta property="og:title" content="Song Toolbox">
+<meta property="og:description" content="Sing, re-key, record and mix the songs you already have. Free and open source, for Mac.">
+<meta property="og:image" content="https://songtoolbox.vandycklai.com/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#top"><img src="icon.svg" alt="" width="30" height="30"> Song Toolbox</a>
+  <nav aria-label="Main">
+    <a href="#video">Video</a>
+    <a href="https://github.com/Laikaiyong/song-toolbox">GitHub</a>
+    <a href="https://ko-fi.com/vandycklai">Donate</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>Sing, re-key, record and mix the songs you already have</h1>
+    <div>
+      <p>Song Toolbox is a free Mac app that opens up an ordinary song file. No ads, no account, and no feature is locked.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/Laikaiyong/song-toolbox/releases/download/v0.1.1/Song-Toolbox-0.1.1-apple-silicon.dmg">Download for Mac</a>
+        <a class="button plain" href="#video">Watch the video</a>
+      </p>
+      <p class="small">462 MB. Needs Apple Silicon and macOS 14 or newer.</p>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="try">
+    <div class="stage-top">
+      <h2 id="try">Try it here</h2>
+      <p>“Crazy Glue” by Josh Woodward</p>
+    </div>
+    <ol id="words" class="words"></ol>
+    <div class="controls">
+      <button id="play" class="round" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="on-pause" d="M8 5v14l11-7z"/><path class="on-play" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <label class="slider"><span>Original singer <output id="level">100%</output></span>
+        <input id="singer" type="range" min="0" max="100" value="100">
+      </label>
+      <fieldset>
+        <legend>Key</legend>
+        <label><input type="radio" name="key" value="-3"> Lower</label>
+        <label><input type="radio" name="key" value="0" checked> As recorded</label>
+        <label><input type="radio" name="key" value="3"> Higher</label>
+      </fieldset>
+    </div>
+    <p id="problem" class="problem" role="status"></p>
+  </section>
+
+  <section id="video" aria-labelledby="video-title">
+    <h2 id="video-title">See everything in two minutes</h2>
+    <video id="film" controls preload="none" playsinline poster="media/poster.jpg" width="1920" height="1080">
+      <source src="media/walkthrough.mp4" type="video/mp4">
+      <track kind="captions" src="media/captions.vtt" srclang="en" label="English" default>
+    </video>
+    <ol id="chapters" class="chapters">
+      <li><button type="button" value="0.0"><time>0:00</time> What it is</button></li>
+      <li><button type="button" value="7.5"><time>0:07</time> Make karaoke</button></li>
+      <li><button type="button" value="17.6"><time>0:17</time> Sing along</button></li>
+      <li><button type="button" value="27.5"><time>0:27</time> Turn the singer down</button></li>
+      <li><button type="button" value="35.9"><time>0:35</time> Change the key</button></li>
+      <li><button type="button" value="48.0"><time>0:47</time> Repeat a line slowly</button></li>
+      <li><button type="button" value="58.9"><time>0:58</time> Fix the words</button></li>
+      <li><button type="button" value="65.0"><time>1:04</time> Record yourself</button></li>
+      <li><button type="button" value="77.1"><time>1:17</time> Balance and save</button></li>
+      <li><button type="button" value="88.4"><time>1:28</time> Mix songs</button></li>
+      <li><button type="button" value="102.6"><time>1:42</time> Sing with friends</button></li>
+      <li><button type="button" value="112.0"><time>1:51</time> Bring playlists</button></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="adds">
+    <h2 id="adds">What it adds to a song</h2>
+    <dl class="rows">
+      <div><dt>A song with a singer on it</dt><dd>Separate volumes for the singer and the music. Take over completely, or keep a quiet guide.</dd></div>
+      <div><dt>No lyrics</dt><dd>The words written down and lit up in time. Fix any word by hand, or paste the real lyrics.</dd></div>
+      <div><dt>Too high or too low</dt><dd>Any key, live, at the same speed. Sing two notes once, and it suggests a key for every song.</dd></div>
+      <div><dt>A line you keep getting wrong</dt><dd>That line on repeat, as slowly as you need.</dd></div>
+      <div><dt>Your own voice</dt><dd>A recording over the music, with levels and timing you can change afterwards.</dd></div>
+      <div><dt>Two or three songs</dt><dd>One mix, matched in key and beat.</dd></div>
+      <div><dt>A room full of friends</dt><dd>A singing queue. They scan a code and pick songs on their phones.</dd></div>
+      <div><dt>Playlists on Spotify or Apple Music</dt><dd>The same lists here, as song names. Songs you own as files are ready to sing.</dd></div>
+      <div><dt>A finished mix or recording</dt><dd>MP3, M4A, FLAC, WAV or OGG.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="music">
+    <h2 id="music">Which music works</h2>
+    <dl class="rows">
+      <div><dt>Your own files</dt><dd>Everything above. Downloads you bought, your CDs, your recordings, any artist.</dd></div>
+      <div><dt>Free music</dt><dd>Everything above. Search for openly licensed songs inside the app.</dd></div>
+      <div><dt>YouTube, Vimeo and SoundCloud links</dt><dd>They play in the singing queue, in their own player and with their ads. They cannot be re-keyed, recorded or mixed.</dd></div>
+      <div><dt>Spotify and Apple Music</dt><dd>Your playlists come across as lists of names. The music itself is locked to their apps.</dd></div>
+    </dl>
+    <p class="after">The app works on your Mac, and your songs and recordings stay there. <a href="https://github.com/Laikaiyong/song-toolbox/blob/main/LEGAL.md">Why the limits are where they are</a></p>
+  </section>
+
+  <section aria-labelledby="install">
+    <h2 id="install">Install it</h2>
+    <ol class="steps">
+      <li><a href="https://github.com/Laikaiyong/song-toolbox/releases/download/v0.1.1/Song-Toolbox-0.1.1-apple-silicon.dmg">Download the installer</a>, open it, and drag Song Toolbox to Applications.</li>
+      <li>Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID.</li>
+      <li>Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li>
+      <li>Add a song and choose Make karaoke. The first one also downloads about 2.5 GB of models. After that, a song takes about a minute and a half on an M2 Max.</li>
+    </ol>
+    <p class="after">This is an early version, tested on one Mac. <a href="https://github.com/Laikaiyong/song-toolbox/issues">Tell us what goes wrong</a>. There is no Windows or Linux installer yet, but you can <a href="https://github.com/Laikaiyong/song-toolbox#run-it-from-source">run it from the source code</a>.</p>
+  </section>
+
+  <section class="support" aria-labelledby="support">
+    <h2 id="support">Donations pay for it</h2>
+    <div>
+      <p>Song Toolbox is free and stays free. Donors get no extra features, only our thanks.</p>
+      <p class="actions"><a class="button" href="https://ko-fi.com/vandycklai">Donate on Ko-fi</a> <a class="button plain" href="https://github.com/Laikaiyong/song-toolbox">Star it on GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://vandycklai.com">Vandyck Lai</a>. Free software under the <a href="https://github.com/Laikaiyong/song-toolbox/blob/main/LICENSE">AGPL-3.0</a>.</p>
+  <p>Music here and in the video: “Crazy Glue”, “Cherubs” and “Swansong” by <a href="https://www.joshwoodward.com/">Josh Woodward</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We separated the voice, changed the key and speed, and mixed parts together. In the video his own vocal, moved to a lower key, stands in for the person singing. He has not endorsed this app. The narrator is an AI voice.</p>
+</footer>
+</body>
+</html>

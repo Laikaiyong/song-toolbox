@@ -469,55 +469,6 @@ wheels = [
 ]
 
 [[package]]
-name = "song-toolbox"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "audio-separator", extra = ["cpu"] },
-    { name = "av" },
-    { name = "fastapi" },
-    { name = "faster-whisper" },
-    { name = "httpx" },
-    { name = "librosa", version = "0.11.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "librosa", version = "1.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "mutagen" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pedalboard" },
-    { name = "psutil" },
-    { name = "python-multipart" },
-    { name = "segno" },
-    { name = "soundfile" },
-    { name = "uvicorn" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "audio-separator", extras = ["cpu"], specifier = ">=0.49" },
-    { name = "av", specifier = "<19" },
-    { name = "fastapi", specifier = ">=0.115" },
-    { name = "faster-whisper", specifier = ">=1.0" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "librosa", specifier = ">=0.10" },
-    { name = "mutagen", specifier = ">=1.47" },
-    { name = "numpy" },
-    { name = "pedalboard", specifier = ">=0.9" },
-    { name = "psutil", specifier = ">=6" },
-    { name = "python-multipart", specifier = ">=0.0.9" },
-    { name = "segno", specifier = ">=1.6" },
-    { name = "soundfile" },
-    { name = "uvicorn", specifier = ">=0.30" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-
-[[package]]
 name = "hf-xet"
 version = "1.8.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1714,6 +1665,55 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
 ]
+
+[[package]]
+name = "song-toolbox"
+version = "0.1.1"
+source = { editable = "." }
+dependencies = [
+    { name = "audio-separator", extra = ["cpu"] },
+    { name = "av" },
+    { name = "fastapi" },
+    { name = "faster-whisper" },
+    { name = "httpx" },
+    { name = "librosa", version = "0.11.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "librosa", version = "1.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "mutagen" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pedalboard" },
+    { name = "psutil" },
+    { name = "python-multipart" },
+    { name = "segno" },
+    { name = "soundfile" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "audio-separator", extras = ["cpu"], specifier = ">=0.49" },
+    { name = "av", specifier = "<19" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "faster-whisper", specifier = ">=1.0" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "librosa", specifier = ">=0.10" },
+    { name = "mutagen", specifier = ">=1.47" },
+    { name = "numpy" },
+    { name = "pedalboard", specifier = ">=0.9" },
+    { name = "psutil", specifier = ">=6" },
+    { name = "python-multipart", specifier = ">=0.0.9" },
+    { name = "segno", specifier = ">=1.6" },
+    { name = "soundfile" },
+    { name = "uvicorn", specifier = ">=0.30" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "soundfile"

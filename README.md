@@ -4,6 +4,8 @@
 
 Song Toolbox turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no ads and no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
 
+**[Watch the two-minute video, or try it in your browser](https://songtoolbox.vandycklai.com)**
+
 ![Singing a song, with the original singer turned down and the words lit up in time](docs/singing.png)
 
 ## What it adds to a song
@@ -39,7 +41,7 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 Needs Apple Silicon and macOS 14 or newer.
 
-1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 475 MB.
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 462 MB.
 2. Open it and drag Song Toolbox to Applications.
 3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 
