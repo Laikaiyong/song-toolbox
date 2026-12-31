@@ -35,7 +35,9 @@ cd site && pnpm run deploy             # after pnpm exec cf login
 cd site/film && uv run --project ../../engine --with playwright --with pillow python film.py <work folder> [scene ...]
 ```
 
-After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`.
+After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`. The page groups the film's 12 chapters under 7 words.
+
+The page keeps words to a minimum and is always dark. `strings.js` draws the demo song as strings, with the singer in colour. Their thickness is the clip's real loudness, kept in `sound.js`, so a new clip needs new letters there.
 
 ## Stack choice
 

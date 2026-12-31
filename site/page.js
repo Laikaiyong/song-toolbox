@@ -1,3 +1,5 @@
+import { drawStrings } from "./strings.js";
+
 const LINES = [
   [["Why", 0.53, 1.53], ["resist", 1.53, 1.85], ["it,", 1.85, 2.01], ["I", 2.03, 2.19], ["was", 2.19, 2.41], ["secretly", 2.41, 2.93], ["delighted", 2.93, 3.89]],
   [["I", 4.29, 4.61], ["gave", 4.61, 4.91], ["chase", 4.91, 5.45], ["but", 5.45, 5.59], ["then", 5.59, 5.83], ["I", 5.83, 5.99], ["let", 5.99, 6.25], ["you", 6.25, 6.57], ["win", 6.57, 7.11]],
@@ -22,7 +24,7 @@ function light(time) {
   const next = rows.findIndex(({ words }) => time < words.at(-1).end);
   const current = next < 0 ? rows.length - 1 : next;
   rows.forEach(({ li, words }, i) => {
-    li.className = i === current ? "now" : "";
+    li.className = i === current ? "now" : i === (current + 1) % rows.length ? "next" : "";
     if (i === current) for (const w of words) w.span.style.setProperty("--p", `${Math.min(Math.max((time - w.start) / (w.end - w.start), 0), 1) * 100}%`);
   });
 }
@@ -72,8 +74,10 @@ async function start() {
     requestAnimationFrame(draw);
   });
 }
+drawStrings(at("strings"), () => ({ time: now(), playing: !!playing, singer: at("singer").value / 100, key: Number(wanted) }));
+
 const show = (on) => {
-  at("play").classList.toggle("playing", on);
+  at("hero").classList.toggle("playing", on);
   at("play").setAttribute("aria-label", on ? "Pause" : "Play");
 };
 const begin = () => {
@@ -104,6 +108,10 @@ chapters.forEach((button) => { button.onclick = () => {
   film.scrollIntoView({ block: "nearest" });
 }; });
 film.addEventListener("timeupdate", () => {
-  const current = chapters.findLast((b) => film.currentTime >= Number(b.value));
-  chapters.forEach((b) => (b === current ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  const current = chapters.findLastIndex((b) => film.currentTime >= Number(b.value));
+  chapters.forEach((button, i) => {
+    const start = Number(button.value), end = Number(chapters[i + 1]?.value ?? film.duration);
+    button.style.setProperty("--p", `${Math.min(Math.max((film.currentTime - start) / (end - start), 0), 1) * 100}%`);
+    if (i === current) button.setAttribute("aria-current", "true"); else button.removeAttribute("aria-current");
+  });
 });
