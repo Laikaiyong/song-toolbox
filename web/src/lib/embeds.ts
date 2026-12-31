@@ -1,6 +1,8 @@
 import type { Video } from "./api";
 
 type Message = { event?: string; method?: string; info?: unknown };
+/** What a player says about itself. Only services with controls we can use give one. */
+export type Report = { time?: number; speed?: number; playing?: boolean };
 type Embed = {
   name: string;
   origin: string;
@@ -10,7 +12,10 @@ type Embed = {
   ended: (message: Message) => boolean;
   /** The owner does not let it play outside the service. The player says so as soon as it loads. */
   refused?: (message: Message) => boolean;
+  report?: (message: Message) => Report | undefined;
 };
+
+export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
 
 export const EMBEDS: Record<Video["service"], Embed> = {
   youtube: {
@@ -20,6 +25,11 @@ export const EMBEDS: Record<Video["service"], Embed> = {
     hello: { event: "listening", id: 1, channel: "widget" },
     ended: ({ event, info }) => (event === "onStateChange" ? info : (info as { playerState?: number } | undefined)?.playerState) === 0,
     refused: ({ event, info }) => event === "onError" && (info === 101 || info === 150),
+    report: ({ event, info }) => {
+      if ((event !== "infoDelivery" && event !== "initialDelivery") || !info) return;
+      const { currentTime, playbackRate, playerState } = info as { currentTime?: number; playbackRate?: number; playerState?: number };
+      return { time: currentTime, speed: playbackRate, playing: playerState === 1 };
+    },
   },
   vimeo: {
     name: "Vimeo",

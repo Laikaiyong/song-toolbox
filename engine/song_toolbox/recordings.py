@@ -1,4 +1,6 @@
-"""Takes: the singer's voice, plus what is needed to put it back on the music."""
+"""Takes: the singer's voice, plus what is needed to put it back on the music.
+
+A take sung to a video is the voice alone. The video's sound is never recorded."""
 
 import json
 import secrets
@@ -8,21 +10,34 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-from . import render
+from . import links, render
 from .library import Library, write_json
 
 MAX_SECONDS = 30 * 60
 
 
+class VideoIn(BaseModel):
+    link: str = Field(max_length=500)
+    title: str = Field(min_length=1, max_length=200)
+    artist: str = Field("", max_length=200)
+
+
 class TakeIn(BaseModel):
-    song_id: str = Field(pattern=r"^[0-9a-f]{16}$")
+    song_id: str | None = Field(None, pattern=r"^[0-9a-f]{16}$")
+    video: VideoIn | None = None
     singer: str = Field("", max_length=60)
     # Position in the song, in seconds at normal speed, where the voice begins.
     start: float = Field(ge=0, le=7200)
     rate: float = Field(ge=0.5, le=2)
     semitones: float = Field(ge=-12, le=12)
+
+    @model_validator(mode="after")
+    def one_song(self):
+        if (self.song_id is None) == (self.video is None):
+            raise ValueError("A take belongs to one song or one video.")
+        return self
 
 
 class Levels(BaseModel):
@@ -52,7 +67,11 @@ class Recordings:
         return sorted(takes, key=lambda t: -t["created"])
 
     def add(self, voice: Path, details: TakeIn) -> dict:
-        song = self.library.get(details.song_id)
+        if details.video:
+            service, url = links.parse(details.video.link)
+            song, video = details.video.model_dump(), {"service": service, "url": url}
+        else:
+            song, video = self.library.get(details.song_id), None
         try:
             seconds = sf.info(voice).duration
         except sf.LibsndfileError:
@@ -66,6 +85,7 @@ class Recordings:
         take = {
             "id": take_id,
             **details.model_dump(),
+            "video": video,
             "title": song["title"],
             "artist": song["artist"],
             "duration": round(seconds, 2),
@@ -85,6 +105,11 @@ class Recordings:
 
     def mixdown(self, take_id: str) -> np.ndarray:
         take, levels = self.get(take_id), Levels(**self.get(take_id)["levels"])
+        voice = render.decode(self.folder(take_id) / "voice.wav") * levels.voice
+        try:
+            self.library.get(take["song_id"] or "")
+        except KeyError:
+            return render.mix([voice])
         music = render.render_track(
             render.Track(
                 id=take["song_id"],
@@ -96,7 +121,6 @@ class Recordings:
             self.library.audio(take["song_id"], "vocals"),
             self.library.audio(take["song_id"], "backing"),
         )
-        voice = render.decode(self.folder(take_id) / "voice.wav") * levels.voice
         begin = round(take["start"] / take["rate"] * render.RATE)
         music = music[:, begin : begin + voice.shape[1]]
         shift = round(levels.nudge * render.RATE)

@@ -1,9 +1,11 @@
 """Songs on disk: one folder per song, named by the hash of its audio file."""
 
+import ctypes
 import hashlib
 import json
 import os
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -13,17 +15,29 @@ from . import lyrics as ly
 
 AUDIO = {".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg", ".opus", ".aiff", ".aif", ".wma"}
 
-LOCKED = "{name} is copy-protected, so only the app it came from can play it."
-
 
 class NotPlayable(ValueError):
     pass
+
+
+class Locked(NotPlayable):
+    def __init__(self, name: str):
+        super().__init__(f"{name} is copy-protected, so only the app it came from can play it.")
 
 
 def write_json(path: Path, data) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False))
     os.replace(tmp, path)
+
+
+def copy(source: Path, target: Path) -> None:
+    """On a Mac the copy shares the original's space on disk until one of them changes."""
+    if sys.platform == "darwin" and not ctypes.CDLL(None).clonefile(os.fsencode(source), os.fsencode(target), 0):
+        os.chflags(target, 0)
+        target.chmod(0o644)
+        return
+    shutil.copyfile(source, target)
 
 
 class Library:
@@ -58,7 +72,7 @@ class Library:
         name = name or path.name
         suffix = Path(name).suffix.lower()
         if suffix == ".m4p":
-            raise NotPlayable(LOCKED.format(name=name))
+            raise Locked(name)
         if suffix not in AUDIO:
             raise NotPlayable(f"{name} is not an audio file Song Toolbox can open.")
         with path.open("rb") as f:
@@ -75,7 +89,7 @@ class Library:
             raise NotPlayable(f"{name} could not be read. It may be damaged or copy-protected.")
 
         if getattr(tags.info, "codec", "") == "drms":
-            raise NotPlayable(LOCKED.format(name=name))
+            raise Locked(name)
 
         def tag(key: str) -> str:
             try:
@@ -86,7 +100,7 @@ class Library:
         source = source or {"kind": "file"}
         folder = self.songs_dir / song_id
         folder.mkdir(exist_ok=True)
-        shutil.copyfile(path, folder / f"original{suffix}")
+        copy(path, folder / f"original{suffix}")
         cover = covers.find(path)
         if cover:
             (folder / "cover").write_bytes(cover)

@@ -83,6 +83,31 @@ def test_voice_lands_on_the_music_where_it_was_sung(client, library, song):  # n
     assert client.post(f"{url}/export", json={"format": "mp3"}).status_code == 200
 
 
+VIDEO = {"link": "https://youtu.be/dQw4w9WgXcQ", "title": "A song", "artist": "A channel"}
+
+
+def test_a_take_sung_to_a_video_is_the_voice_alone(client, library, song):  # noqa: F811
+    click = np.zeros(2 * RATE, np.float32)
+    click[RATE] = 0.5
+    take = record(client, None, click, start=90, rate=0.75, video=VIDEO, singer="Ann").json()
+    assert (take["title"], take["video"]) == ("A song", {"service": "youtube", "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"})
+    voice = Recordings(library).mixdown(take["id"])
+    assert voice.shape[1] == 2 * RATE and np.abs(voice[0]).argmax() == pytest.approx(RATE, abs=20)
+    assert client.post(f"/api/recordings/{take['id']}/export", json={"format": "mp3"}).status_code == 200
+
+
+def test_a_take_belongs_to_one_song_or_one_video(client, song):  # noqa: F811
+    voice = np.ones(RATE, np.float32)
+    for bad in ({"video": VIDEO}, {"song_id": None}, {"song_id": None, "video": VIDEO | {"link": "https://evil.example/a"}}):
+        assert record(client, song, voice, **bad).status_code == 422
+
+
+def test_the_voice_outlives_its_song(client, library, song):  # noqa: F811
+    take = record(client, song, np.ones(RATE, np.float32)).json()
+    client.delete(f"/api/songs/{song}")
+    assert Recordings(library).mixdown(take["id"]).shape[1] == RATE
+
+
 def test_unreadable_or_empty_recording_is_refused(client, song):  # noqa: F811
     assert record(client, song, np.zeros(0, np.float32)).status_code == 422
     assert record(client, song, np.zeros(100, np.float32), rate=9).status_code == 422

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { WatchFolder } from "@/components/WatchFolder";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { api, noteName, type Settings } from "@/lib/api";
+import { countryName } from "@/lib/app";
 import { listen } from "@/lib/pitch";
 
 const NOTE_CHOICES = Array.from({ length: 49 }, (_, i) => 36 + i);
@@ -11,10 +13,12 @@ export function SettingsPage() {
   const [note, setNote] = useState<string | null>(null);
   const [hearing, setHearing] = useState<"voice_low" | "voice_high" | null>(null);
   const [heard, setHeard] = useState<number | null>(null);
+  const [stores, setStores] = useState<{ home: string; countries: string[] } | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     api.settings().then(setSettings, (e: Error) => setNote(e.message));
+    api.stores().then(setStores, () => {});
     return () => stopRef.current?.();
   }, []);
   if (!settings) return <p>{note}</p>;
@@ -63,7 +67,18 @@ export function SettingsPage() {
       {backwards && <p className="mt-2 text-bad">The lowest note is above the highest one. Measure one of them again.</p>}
       <p role="status" className="min-h-8 py-2">{note}</p>
 
-      <h2 className="mt-6 font-bold text-2xl">Lyrics server</h2>
+      <h2 className="mt-6 mb-3 font-bold text-2xl">Music files</h2>
+      <WatchFolder />
+      {stores && (
+        <label className="mt-5 block max-w-80">Country I buy music in
+          <Select className="mt-1" value={settings.country} onChange={(e) => save({ ...settings, country: e.target.value }, "Saved.")}>
+            <option value="">{countryName(stores.home)}, from this computer</option>
+            {stores.countries.map((code) => [code, countryName(code)] as const).sort((a, b) => a[1].localeCompare(b[1])).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </Select>
+        </label>
+      )}
+
+      <h2 className="mt-10 font-bold text-2xl">Lyrics server</h2>
       <p className="mt-1 mb-3 text-soft">Optional. The address of a server where people share lyric timings. Nothing is sent until you press Share or Look for this song.</p>
       <form className="flex gap-2" onSubmit={(e) => {
         e.preventDefault();

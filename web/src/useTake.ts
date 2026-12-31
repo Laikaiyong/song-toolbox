@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type Song } from "@/lib/api";
-import { player } from "@/lib/player";
+import { api, type SungTo, type TakeDetails } from "@/lib/api";
 import { Recorder } from "@/lib/recorder";
 
 export type TakeState = "idle" | "opening" | "recording" | "saving" | "unsaved";
-type Pending = { voice: Blob; details: Parameters<typeof api.addRecording>[1] };
+/** What the singer sings to. */
+type Music = {
+  /** Starts the music. `began` is on the audio clock, `start` is the place in the song. */
+  begin: (onEnd: () => void) => { began: number; start: number } | null;
+  end: () => SungTo;
+};
 
-/** One recording at a time. While it runs, the song cannot jump or change speed. */
-export function useTake(song: Song, singer: string) {
+/** One recording of the microphone at a time. */
+export function useTake(music: Music) {
   const [state, setState] = useState<TakeState>("idle");
   const [note, setNote] = useState<string | null>(null);
   const live = useRef<{ recorder: Recorder; began: number; start: number } | null>(null);
-  const pending = useRef<Pending | null>(null);
+  const pending = useRef<{ voice: Blob; details: TakeDetails } | null>(null);
 
   const save = async () => {
     setState("saving");
@@ -32,14 +36,13 @@ export function useTake(song: Song, singer: string) {
     live.current = null;
     const silent = take.recorder.peak < 0.005;
     const voice = take.recorder.finish(take.began);
-    player.unlock();
+    const details = music.end();
     if (!voice || silent) {
       setState("idle");
       setNote("Nothing was recorded, because the microphone was silent. Check which microphone is in use.");
       return;
     }
-    const { rate, semitones } = player.state;
-    pending.current = { voice, details: { song_id: song.id, singer, start: take.start, rate, semitones } };
+    pending.current = { voice, details: { ...details, start: take.start } };
     await save();
   };
 
@@ -48,7 +51,7 @@ export function useTake(song: Song, singer: string) {
     setState("opening");
     try {
       const recorder = await Recorder.open();
-      const started = player.playLocked(() => void stop());
+      const started = music.begin(() => void stop());
       if (!started) {
         recorder.close();
         return setState("idle");
@@ -64,3 +67,4 @@ export function useTake(song: Song, singer: string) {
   useEffect(() => () => { live.current?.recorder.close(); live.current = null; }, []);
   return { state, note, begin, stop, retry: save };
 }
+

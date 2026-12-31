@@ -16,9 +16,11 @@ Song Toolbox turns a normal song file into something you can sing, re-key, pract
 | No lyrics | The words written down and lit up in time. Paste the real lyrics to correct them, or fix any word by hand |
 | A song too high or too low | Any key, live, without changing the speed. Sing two notes once and it suggests a key for every song |
 | A line you keep getting wrong | That line on repeat, as slowly as you need |
+| A YouTube video to practise with | Half speed, one part on repeat, your words beside it, and a recording of your voice alone |
 | Your own voice | A recording over the music, with levels and timing you can change afterwards |
 | Two or three songs | One mix, matched in key and beat |
-| Playlists on Spotify or Apple Music | The same lists here. Songs you have as files are ready to sing, and the rest wait for a file or a karaoke video |
+| Playlists on Spotify or Apple Music | The same lists here. Songs you have as files are ready to sing. For the rest it shows where to buy the file, or takes a karaoke video |
+| A folder of music | Every song in it, and new ones by themselves when you buy one or copy a CD |
 | A room full of friends | A singing queue. They scan a code and pick songs on their phones |
 | A finished mix or recording | MP3, M4A, FLAC, WAV or OGG |
 
@@ -32,7 +34,7 @@ It is also an ordinary music player, with playlists, favourites, shuffle and an 
 |---|---|---|
 | Your own files: downloads you bought, your CDs, your recordings | Yes | Yes |
 | Free music from small labels, searched inside the app | Yes | Yes |
-| YouTube, Vimeo and SoundCloud links | Yes, in the singing queue | No. They play in their own player, unchanged and with their ads |
+| YouTube, Vimeo and SoundCloud links | Yes, in the singing queue | No. They play in their own player, unchanged and with their ads. YouTube links also get speed, repeat, words and a voice recording |
 | Spotify and Apple Music | Your playlists, as lists of song names | No. The music is locked to their apps |
 
 Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the limits are where they are.
@@ -41,7 +43,7 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 Needs Apple Silicon and macOS 14 or newer.
 
-1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 484 MB.
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 544 MB.
 2. Open it and drag Song Toolbox to Applications.
 3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 

@@ -89,6 +89,15 @@ class Playlists:
 
         self._change(playlist_id, change)
 
+    def sold_as(self, playlist_id: str, wanted_id: str, title: str, artist: str) -> None:
+        """Remembers the name the shop uses, because the file bought there carries it."""
+
+        def change(playlist: dict) -> None:
+            item = next((w for w in playlist.get("wanted", []) if w["id"] == wanted_id), None) or self._missing(wanted_id)
+            item["sold_as"] = {"title": title, "artist": artist}
+
+        self._change(playlist_id, change)
+
     def drop_wanted(self, playlist_id: str, wanted_id: str) -> None:
         self._change(playlist_id, lambda p: p.update(wanted=[w for w in p.get("wanted", []) if w["id"] != wanted_id]))
 
@@ -101,7 +110,7 @@ def _fill(playlist: dict, shelf: Shelf) -> bool:
     """Moves the wanted songs that now have a file. True if any did."""
     still = []
     for item in playlist["wanted"]:
-        song_id = shelf.find(item["title"], item["artist"])
+        song_id = shelf.find(item["title"], item["artist"]) or ("sold_as" in item and shelf.find(**item["sold_as"])) or None
         if song_id is None:
             still.append(item)
         elif song_id not in playlist["songs"]:

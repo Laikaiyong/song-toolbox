@@ -34,7 +34,8 @@ export class Recorder {
     private node: AudioWorkletNode,
   ) {
     node.port.onmessage = ({ data }: MessageEvent<{ time: number; block: Float32Array }>) => {
-      if (!this.blocks.length) this.firstTime = data.time;
+      // In a page that has played nothing yet, WebKit stamps the very first block 0, so the second one has the last word.
+      if (this.blocks.length < 2) this.firstTime = data.time - (this.blocks.length * data.block.length) / audioContext().sampleRate;
       this.blocks.push(data.block);
       for (const sample of data.block) this.peak = Math.max(this.peak, Math.abs(sample));
     };

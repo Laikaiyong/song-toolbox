@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import type { Playlist, QueueEntry, Song } from "./api";
+import type { MusicFolder, Playlist, QueueEntry, Song } from "./api";
 
 export type App = {
   songs: Song[];
   playlists: Playlist[];
   singers: QueueEntry[];
+  folder: MusicFolder | null;
+  setFolder: (folder: MusicFolder) => void;
   refresh: () => Promise<void>;
   setPlaylists: (playlists: Playlist[]) => void;
   setSingers: (singers: QueueEntry[]) => void;
@@ -53,5 +55,8 @@ export const WORKING: Partial<Record<Song["status"], string>> = {
   listening: "Writing down the words",
   measuring: "Finding the key",
 };
+
+const countries = new Intl.DisplayNames(undefined, { type: "region" });
+export const countryName = (code: string) => countries.of(code) ?? code;
 
 export const FAVOURITES = "favourites";

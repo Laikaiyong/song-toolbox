@@ -53,7 +53,10 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - Spotify's data download was read from other projects' parsers, not from a real file. `songlists.py` expects `Playlist1.json` with `items[].track.trackName`, and `YourLibrary.json` with `tracks[].track`.
 - `engine/song_toolbox/artists.txt` pairs Chinese singers' names with their English ones, so "Jay Chou" finds 周杰倫. `engine/tools/artist_names.py` makes it from Wikidata.
 - YouTube's `oembed` accepts videos that their owner blocks in other players. Only the player knows, and sends `onError` 150 as it loads. `LinkCheck` shows each queued video once to find out.
+- Apple's store search only knows a translated name in many countries: 晴天 is "Sunny Day" in Malaysia. `stores.py` then offers it as a guess, and the playlist remembers the shop's name so the bought file still fills the gap. `stores.json` lists the countries where the search returned a price on 2026-12-31.
+- The engine opens the Mac's folder window with `osascript`, because a web page never learns a folder's path.
 - `AppDelegate` decides which files the Mac app can open. A new `<input type="file">` type must be added there too.
+- WebKit's audio worklet reports time 0 for its first block if nothing was played before. Chrome does not. Test recording to a video in the packaged app, not only in Chrome.
 - WebKit holds microphone requests while the window is covered, so tests must keep it visible.
 - `packaging/mac/build.sh` stops if any file contains the builder's home folder name. Python packages compiled on this machine leak it.
 - A signed app must not change, so Python bytecode is compiled before signing and the engine runs with `-B`.

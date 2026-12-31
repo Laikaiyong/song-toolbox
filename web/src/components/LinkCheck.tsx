@@ -11,7 +11,7 @@ export function LinkCheck({ title, video, onDone }: Props) {
   const [loaded, setLoaded] = useState(false);
   const done = useRef(onDone);
   useEffect(() => { done.current = onDone; });
-  const { frame, greet } = useEmbed(service, (state) => { if (state === "refused") onDone("refused"); });
+  const { frame, greet } = useEmbed(service, { onChange: (state) => { if (state === "refused") onDone("refused"); } });
   useEffect(() => {
     const timer = setTimeout(() => done.current("fine"), loaded ? 4000 : 20_000);
     return () => clearTimeout(timer);

@@ -7,6 +7,7 @@ import { Range, Slider } from "@/components/ui/slider";
 import { api, clock, type Levels, signed, type Song, type Take } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { audioContext, Deck, speakers } from "@/lib/deck";
+import { EMBEDS } from "@/lib/embeds";
 import { player } from "@/lib/player";
 
 export function Recordings() {
@@ -31,21 +32,18 @@ export function Recordings() {
       <ul className="divide-y divide-line">
         {takes?.map((take) => {
           const song = songs.find((s) => s.id === take.song_id);
+          const from = song ? null : take.video ? <a className="underline hover:text-text" href={take.video.url} target="_blank" rel="noreferrer">sung to a {EMBEDS[take.video.service].name} link</a> : "the song was removed";
           return (
             <li key={take.id} className="py-3">
               <div className="flex flex-wrap items-center gap-3">
-                <Cover song={song ?? { ...take, id: take.song_id, cover: false }} className="w-12" />
+                <Cover song={song ?? { id: take.song_id ?? take.id, cover: false }} className="w-12" />
                 <p className="min-w-0 flex-1 basis-48">
                   <span className="block truncate font-semibold">{take.title}{take.singer && `, sung by ${take.singer}`}</span>
-                  <span className="text-sm text-soft tabular-nums">{new Date(take.created * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, {clock(take.duration)}</span>
+                  <span className="text-sm text-soft tabular-nums">{new Date(take.created * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, {clock(take.duration)}{from && <>, your voice only, {from}</>}</span>
                 </p>
-                {song ? (
-                  <Button size="sm" variant={open === take.id ? "outline" : "secondary"} onClick={() => setOpen(open === take.id ? null : take.id)}>{open === take.id ? "Close" : "Listen"}</Button>
-                ) : (
-                  <span className="text-sm text-soft">The song was removed. Add it again to listen.</span>
-                )}
+                <Button size="sm" variant={open === take.id ? "outline" : "secondary"} onClick={() => setOpen(open === take.id ? null : take.id)}>{open === take.id ? "Close" : "Listen"}</Button>
               </div>
-              {song && open === take.id && <TakeEditor take={take} song={song} onRemove={() => void remove(take.id)} />}
+              {open === take.id && <TakeEditor take={take} song={song} onRemove={() => void remove(take.id)} />}
             </li>
           );
         })}
@@ -54,7 +52,7 @@ export function Recordings() {
   );
 }
 
-function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove: () => void }) {
+function TakeEditor({ take, song, onRemove }: { take: Take; song?: Song; onRemove: () => void }) {
   const [levels, setLevels] = useState(take.levels);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -71,10 +69,10 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove
     let gone = false;
     const context = audioContext();
     Promise.all([
-      Deck.load(song),
+      song ? Deck.load(song) : null,
       fetch(`/api/recordings/${take.id}/voice`).then((r) => r.arrayBuffer()).then((b) => context.decodeAudioData(b)),
     ]).then(([d, buffer]) => {
-      if (gone) return d.dispose();
+      if (gone) return d?.dispose();
       deck.current = d;
       const gain = context.createGain();
       gain.connect(speakers());
@@ -87,7 +85,7 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove
       voice.current?.gain.disconnect();
       deck.current?.dispose();
     };
-  }, [song.id, take.id]);
+  }, [song?.id, take.id]);
 
   const stop = () => {
     deck.current?.stop();
@@ -103,12 +101,12 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove
     const at = context.currentTime + 0.1;
     began.current = at - from;
     v.gain.gain.value = use.voice;
-    deck.current!.levels(use.vocals, use.backing);
-    deck.current!.play(take.start + from * take.rate, take.rate, take.semitones, null, at);
+    deck.current?.levels(use.vocals, use.backing);
+    deck.current?.play(take.start + from * take.rate, take.rate, take.semitones, null, at);
     v.source = context.createBufferSource();
     v.source.buffer = v.buffer;
     v.source.connect(v.gain);
-    const offset = from - use.nudge;
+    const offset = song ? from - use.nudge : from;
     v.source.start(at + Math.max(-offset, 0), Math.max(offset, 0));
     setTime(from);
     setPlaying(true);
@@ -129,7 +127,7 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove
     if (!playing) return;
     if ("nudge" in update) return play(time, next);
     voice.current!.gain.gain.value = next.voice;
-    deck.current!.levels(next.vocals, next.backing);
+    deck.current?.levels(next.vocals, next.backing);
   };
   // Saved a moment after the last change, so dragging a slider is one request.
   useEffect(() => {
@@ -151,11 +149,13 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song: Song; onRemove
       </div>
       <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
         <Slider label="Your voice" min={0} max={3} step={0.05} value={levels.voice} show={percent(levels.voice)} onChange={(voice) => change({ voice })} />
+        {song && <>
         <Slider label="Music" min={0} max={1.5} step={0.05} value={levels.backing} show={percent(levels.backing)} onChange={(backing) => change({ backing })} />
         <Slider label="Original singer" min={0} max={1.5} step={0.05} value={levels.vocals} show={levels.vocals ? percent(levels.vocals) : "off"} onChange={(vocals) => change({ vocals })} />
         <Slider label="Voice timing" min={-0.5} max={0.5} step={0.01} value={levels.nudge} show={levels.nudge ? `${signed(Math.round(levels.nudge * 1000))} ms` : "as recorded"} onChange={(nudge) => change({ nudge })} />
+        </>}
       </div>
-      <p className="mt-1 text-sm text-soft">If the voice sounds late, move Voice timing left.</p>
+      {song && <p className="mt-1 text-sm text-soft">If the voice sounds late, move Voice timing left.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Select aria-label="Format" className="max-w-24" value={format} onChange={(e) => setFormat(e.target.value)}>
           {["mp3", "m4a", "flac", "wav", "ogg"].map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}

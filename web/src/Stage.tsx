@@ -1,7 +1,8 @@
-import { ChevronDown, Circle, Expand, Pause, Play, Shrink, SkipBack, SkipForward, Square } from "lucide-react";
+import { ChevronDown, Expand, Pause, Play, Shrink, SkipBack, SkipForward } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import { Cover } from "@/components/Cover";
 import { SingButton } from "@/components/Songs";
+import { RecordButton, TakeNote } from "@/components/TakeNote";
 import { Button } from "@/components/ui/button";
 import { Range } from "@/components/ui/slider";
 import { api, clock, type Line, type Lyrics, type Song } from "@/lib/api";
@@ -33,7 +34,14 @@ export function Stage({ song, singer, onClose }: Props) {
   }, []);
 
   const playing = state.phase === "playing";
-  const take = useTake(song, singer);
+  const take = useTake({
+    begin: (onEnd) => player.playLocked(onEnd),
+    end: () => {
+      player.unlock();
+      const { rate, semitones } = player.state;
+      return { song_id: song.id, singer, rate, semitones };
+    },
+  });
   const recording = take.state === "recording";
   const busy = take.state !== "idle";
   const idle = state.phase === "loading" || state.phase === "idle";
@@ -56,12 +64,7 @@ export function Stage({ song, singer, onClose }: Props) {
         </Button>
       </header>
 
-      {(take.note || recording) && (
-        <p role="status" className="flex flex-wrap items-center gap-3 bg-raised px-4 py-2 sm:px-6">
-          {recording ? "Recording. Wear headphones, so only your voice is recorded." : take.note}
-          {take.state === "unsaved" && <Button size="sm" variant="outline" onClick={() => void take.retry()}>Try saving again</Button>}
-        </p>
-      )}
+      <TakeNote take={take} />
       {state.ended && next && !busy && !editing && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-side px-5 py-6 sm:px-10">
           <p className="flex-1 basis-60 font-bold text-2xl">Next up: {next.singer && `${next.singer}, `}{next.title}</p>
@@ -109,11 +112,7 @@ export function Stage({ song, singer, onClose }: Props) {
           <span className="w-11 text-right text-sm">{state.phase === "loading" ? "…" : clock(state.time)}</span>
           <Range aria-label="Position" className="min-w-0 flex-1" min={0} max={song.duration} step={0.1} disabled={recording} value={state.time} onChange={(to) => player.seek(to)} />
           <span className="w-11 text-sm">{clock(song.duration)}</span>
-          {recording ? (
-            <Button variant="primary" onClick={() => void take.stop()}><Square size={16} fill="currentColor" /> Stop</Button>
-          ) : (
-            <Button variant="outline" disabled={idle || busy || !ready} onClick={() => void take.begin()}><Circle size={16} fill="currentColor" /> {take.state === "saving" ? "Saving…" : "Record"}</Button>
-          )}
+          <RecordButton take={take} disabled={idle || !ready} />
         </div>
         <Tuning song={song} disabled={busy} className="mt-2 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-3" />
       </footer>

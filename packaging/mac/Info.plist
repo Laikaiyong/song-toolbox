@@ -16,6 +16,12 @@
   <key>NSHumanReadableCopyright</key><string>Free software under the AGPL-3.0</string>
   <key>NSMicrophoneUsageDescription</key><string>Song Toolbox records your singing and finds your voice range. The sound stays on this Mac.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Song Toolbox uses your Wi-Fi so guests can request songs from their phones.</string>
+  <key>NSAppleMusicUsageDescription</key><string>Song Toolbox reads your music folder, so songs you buy or copy from a CD appear here. It changes nothing in it.</string>
+  <key>NSDocumentsFolderUsageDescription</key><string>Song Toolbox reads the music folder you chose.</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>Song Toolbox reads the music folder you chose.</string>
+  <key>NSDesktopFolderUsageDescription</key><string>Song Toolbox reads the music folder you chose.</string>
+  <key>NSRemovableVolumesUsageDescription</key><string>Song Toolbox reads the music folder you chose.</string>
+  <key>NSNetworkVolumesUsageDescription</key><string>Song Toolbox reads the music folder you chose.</string>
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>

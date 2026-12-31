@@ -12,13 +12,13 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from . import lyrics as ly
-from . import covers, links, music, render, songlists, sources
+from . import covers, folder, links, music, render, songlists, sources, stores
 from .library import Library, NotPlayable, write_json
 from .party import Party
 from .pipeline import MODEL_BYTES, Engine
@@ -96,19 +96,29 @@ class FormatIn(BaseModel):
     format: Literal["mp3", "m4a", "flac", "wav", "ogg"]
 
 
+class FolderIn(BaseModel):
+    path: str = Field(min_length=1, max_length=2000)
+    prepare: bool = True
+
+
 class SettingsIn(BaseModel):
     voice_low: float | None = Field(None, ge=24, le=100)
     voice_high: float | None = Field(None, ge=24, le=100)
     server: str = Field("", max_length=300)
+    # Where the user buys music. Empty means the region set on this computer.
+    country: str = Field("", pattern=r"^([A-Z]{2})?$")
 
 
-def create_app(library: Library, engine: Engine) -> FastAPI:
+def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI:
     app = FastAPI(title="Song Toolbox", docs_url=None, redoc_url=None, openapi_url=None)
     settings_file = library.root / "settings.json"
     singers = SingerQueue(library)
     party = Party(library, singers)
     recordings = Recordings(library)
     playlists = Playlists(library)
+    music_folder = folder.MusicFolder(library, engine)
+    if watch:
+        music_folder.start()
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
@@ -159,6 +169,36 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
             raise HTTPException(422, "The server address must start with http:// or https://.")
         write_json(settings_file, body.model_dump())
         return body
+
+    @app.get("/api/folder")
+    def read_folder():
+        return music_folder.state()
+
+    @app.put("/api/folder")
+    def choose_folder(body: FolderIn):
+        try:
+            music_folder.choose(body.path, body.prepare)
+        except folder.BadFolder as error:
+            raise HTTPException(422, str(error))
+        return music_folder.state()
+
+    @app.delete("/api/folder")
+    def forget_folder():
+        music_folder.forget()
+        return music_folder.state()
+
+    @app.post("/api/folder/pick")
+    def pick_folder():
+        return {"path": folder.pick()}
+
+    @app.get("/api/stores")
+    def list_stores():
+        return {"home": stores.home_country(), "countries": sorted(stores.COUNTRIES)}
+
+    @app.get("/api/stores/find")
+    def find_in_stores(title: str = Query(max_length=200), artist: str = Query("", max_length=200)):
+        country = settings()["country"] or stores.home_country()
+        return {"country": country, "itunes": stores.itunes(title, artist, country), "bandcamp": stores.bandcamp(title, artist)}
 
     @app.get("/api/songs")
     def songs():
@@ -406,6 +446,10 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
             raise HTTPException(422, str(error))
         return playlists.all()
 
+    @app.put("/api/playlists/{playlist_id}/wanted/{wanted_id}/sold-as", status_code=204)
+    def wanted_sold_as(playlist_id: str, wanted_id: str, body: NamedSong):
+        playlists.sold_as(playlist_id, wanted_id, body.title, body.artist)
+
     @app.delete("/api/playlists/{playlist_id}/wanted/{wanted_id}")
     def drop_wanted(playlist_id: str, wanted_id: str):
         playlists.drop_wanted(playlist_id, wanted_id)
@@ -478,7 +522,7 @@ def create_app(library: Library, engine: Engine) -> FastAPI:
     @app.post("/api/recordings/{take_id}/export")
     def export_recording(take_id: str, body: FormatIn):
         take = recordings.get(take_id)
-        title = f"{take['title']} sung by {take['singer']}" if take["singer"] else f"{take['title']} karaoke"
+        title = f"{take['title']} sung by {take['singer']}" if take["singer"] else f"{take['title']} {'voice' if take.get('video') else 'karaoke'}"
         return save_file(recordings.mixdown(take_id), title, body.format)
 
     if WEB.is_dir():
@@ -504,4 +548,4 @@ def main() -> None:
     engine.start()
     if not os.environ.get("SONG_TOOLBOX_NO_BROWSER"):
         threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
-    uvicorn.run(create_app(library, engine), host="127.0.0.1", port=PORT, log_level="warning")
+    uvicorn.run(create_app(library, engine, watch=True), host="127.0.0.1", port=PORT, log_level="warning")

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { api, type Playlist, type QueueEntry, type Song } from "@/lib/api";
 import { type App as AppState, AppContext, go, type Route, useApp, useRoute, WORKING } from "@/lib/app";
 import { player, usePlayerPart } from "@/lib/player";
+import { useMusicFolder } from "@/lib/useMusicFolder";
 import { AddMusic, useAddFiles } from "./AddMusic";
 import { BringPlaylists } from "./BringPlaylists";
 import { Library } from "./Library";
@@ -38,6 +39,8 @@ export function App() {
   const say = useCallback((text: string) => setMessage({ text }), []);
   const attempt = useCallback<AppState["attempt"]>((work, then) => work.then(then, (e: Error) => say(e.message)) as Promise<void>, [say]);
   const refresh = useCallback(() => attempt(api.songs(), setSongs), [attempt]);
+
+  const [folder, setFolder] = useMusicFolder(refresh);
 
   const working = songs?.some((s) => WORKING[s.status]) ?? false;
   useEffect(() => {
@@ -86,7 +89,7 @@ export function App() {
       else void player.open(song, [song], { vocals: GUIDE, autoplay: false });
     };
     return {
-      songs: songs ?? [], playlists, singers, refresh, setPlaylists, setSingers, say, attempt, sing,
+      songs: songs ?? [], playlists, singers, folder, setFolder, refresh, setPlaylists, setSingers, say, attempt, sing,
       singNext: () => {
         const next = singers[0];
         if (!next) return;
@@ -105,7 +108,7 @@ export function App() {
       addMusic: () => setAdding(true),
       bringPlaylists: () => { setAdding(false); setBringing(true); },
     };
-  }, [songs, playlists, singers, refresh, say, attempt]);
+  }, [songs, playlists, singers, folder, setFolder, refresh, say, attempt]);
 
   const stageSong = turn && songs?.find((s) => s.id === loadedId);
   return (

@@ -24,7 +24,9 @@ export type Word = { text: string; start: number; end: number };
 export type Line = { words: Word[]; heard: boolean };
 export type Lyrics = { language: string; origin: "transcribed" | "supplied" | "shared"; lines: Line[] };
 export type SharedEntry = { id: number; rights: "mine" | "open" | "unsure"; lines: Line[] | null; created: number };
-export type Settings = { voice_low: number | null; voice_high: number | null; server: string };
+export type Settings = { voice_low: number | null; voice_high: number | null; server: string; country: string };
+export type MusicFolder = { path: string | null; prepare: boolean; open: boolean; left: number; added: number; locked: number; unreadable: number; suggestion: string | null; picker: boolean };
+export type StoreFind = { country: string; itunes: { title: string; artist: string; same_name: boolean; price: number; currency: string; url: string } | null; bandcamp: string };
 export type ArchiveHit = { identifier: string; title: string; creator?: string | string[]; licenseurl: string };
 export type ArchiveItem = {
   identifier: string;
@@ -39,9 +41,14 @@ export type Choice = { song_id: string } | { link: string };
 export type QueueEntry = { id: string; singer: string; title: string; artist: string } & ({ song_id: string; video?: undefined } | { song_id?: undefined; video: Video });
 export type Party = { url: string | null; qr: string | null };
 export type Levels = { voice: number; backing: number; vocals: number; nudge: number };
-export type TakeDetails = { song_id: string; singer: string; start: number; rate: number; semitones: number };
-export type Take = TakeDetails & {
+type Sung = { singer: string; start: number; rate: number; semitones: number };
+/** A take sung to a video is the voice alone. */
+export type SungTo = Omit<Sung, "start"> & ({ song_id: string } | { video: { link: string; title: string; artist: string } });
+export type TakeDetails = SungTo & { start: number };
+export type Take = Sung & {
   id: string;
+  song_id: string | null;
+  video?: Video | null;
   title: string;
   artist: string;
   duration: number;
@@ -111,6 +118,12 @@ export const api = {
     json<{ rate: number; semitones: number; offset: number }>("GET", `/match?lead=${lead}&other=${other}`),
   settings: () => json<Settings>("GET", "/settings"),
   saveSettings: (settings: Settings) => json<Settings>("PUT", "/settings", settings),
+  folder: () => json<MusicFolder>("GET", "/folder"),
+  watchFolder: (path: string, prepare: boolean) => json<MusicFolder>("PUT", "/folder", { path, prepare }),
+  forgetFolder: () => json<MusicFolder>("DELETE", "/folder"),
+  pickFolder: () => json<{ path: string | null }>("POST", "/folder/pick"),
+  stores: () => json<{ home: string; countries: string[] }>("GET", "/stores"),
+  findInStores: (title: string, artist: string) => json<StoreFind>("GET", `/stores/find?${new URLSearchParams({ title, artist })}`),
   searchArchive: (q: string) => json<ArchiveHit[]>("GET", `/archive?q=${encodeURIComponent(q)}`),
   archiveItem: (id: string) => json<ArchiveItem>("GET", `/archive/${encodeURIComponent(id)}`),
   addArchive: (identifier: string, name: string) => json<Song>("POST", "/archive", { identifier, name }),
@@ -130,6 +143,7 @@ export const api = {
   },
   bringLists: (lists: FoundList[]) => json<{ added: string[]; playlists: Playlist[] }>("POST", "/playlists/bring", { lists }),
   linkWanted: (id: string, wanted: string, link: string) => json<Playlist[]>("PUT", `/playlists/${id}/wanted/${wanted}`, { link }),
+  soldAs: (id: string, wanted: string, title: string, artist: string) => json<void>("PUT", `/playlists/${id}/wanted/${wanted}/sold-as`, { title, artist }),
   dropWanted: (id: string, wanted: string) => json<Playlist[]>("DELETE", `/playlists/${id}/wanted/${wanted}`),
   renamePlaylist: (id: string, name: string) => json<Playlist[]>("PATCH", `/playlists/${id}`, { name }),
   removePlaylist: (id: string) => json<Playlist[]>("DELETE", `/playlists/${id}`),
