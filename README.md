@@ -64,7 +64,9 @@ To run a lyrics server: `cd lyrics-server && ADMIN_TOKEN=... uv run python serve
 
 Song Toolbox is free, and it stays free. Every feature works without paying, and donors get no extra features.
 
-Donations are not open yet. The links will appear here. Until then, these help just as much:
+**[Donate on Ko-fi](https://ko-fi.com/vandycklai)**
+
+These help just as much:
 
 - Star this repository, so others can find it
 - [Report a problem](https://github.com/Laikaiyong/song-toolbox/issues), or tell us which song came out badly

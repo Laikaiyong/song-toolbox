@@ -10,7 +10,7 @@ const PAGES: [string, string, LucideIcon][] = [
   ["mix", "Mix", SlidersHorizontal],
   ["settings", "My voice", AudioLines],
 ];
-const SUPPORT = "https://github.com/Laikaiyong/song-toolbox#support-song-toolbox";
+const SUPPORT = "https://ko-fi.com/vandycklai";
 const link = "flex items-center gap-3 rounded-md px-2.5 py-2 text-soft hover:text-text aria-[current]:bg-raised aria-[current]:font-medium aria-[current]:text-text";
 
 export function Logo({ className = "" }: { className?: string }) {
