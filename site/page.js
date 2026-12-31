@@ -32,7 +32,7 @@ let context, voice, playing = null, position = 0, wanted = "0", loading = 0;
 const clips = new Map();
 const load = (key) => {
   if (!clips.has(key)) {
-    const clip = (part) => fetch(`media/${part}${key}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => context.decodeAudioData(b));
+    const clip = (part) => fetch(`/media/${part}${key}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => context.decodeAudioData(b));
     clips.set(key, Promise.all([clip("vocals"), clip("backing")]).catch((error) => { clips.delete(key); throw error; }));
   }
   return clips.get(key);

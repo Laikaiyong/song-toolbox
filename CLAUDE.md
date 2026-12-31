@@ -4,7 +4,7 @@ Free, donation-only karaoke and mixing app for music the user owns. Source is pu
 
 - `engine/`: Python, FastAPI. Local app and audio work. Also serves `web/dist`
 - `web/`: React, Vite, Tailwind. Live key and speed with Signalsmith Stretch in an AudioWorklet
-- `site/`: the landing page at https://songtoolbox.vandycklai.com, plain HTML on Cloudflare. `site/film/` makes its video by driving the real app
+- `site/`: the landing page at https://songtoolbox.vandycklai.com, plain HTML with Vite on Cloudflare. `site/film/` makes its video by driving the real app
 - `lyrics-server/`: FastAPI and SQLite. Optional and separate
 
 Read `LEGAL.md` before touching sources, lyrics sharing or models.
@@ -26,7 +26,7 @@ Mac app:
 ./packaging/mac/check.sh <library>    # drives the built app with a pretend microphone. Needs one song ready to sing
 ```
 
-The app itself has no deploy. It runs on the user's computer. To release: raise the version in `engine/pyproject.toml` and `web/package.json`, build, run `check.sh`, then `gh release create v<version>` with the DMG. Then change the version and size in `site/public/index.html`, where the download link names the file, and publish the page.
+The app itself has no deploy. It runs on the user's computer. To release: raise the version in `engine/pyproject.toml` and `web/package.json`, build, run `check.sh`, then `gh release create v<version>` with the DMG. Then change the version and size in `site/index.html`, where the download link names the file, and publish the page.
 
 Landing page and video:
 
@@ -57,6 +57,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - With a VPN on, the default route is not the Wi-Fi address. `party.pick_address` reads the network cards instead.
 - `scrollIntoView` and `scrollTo` return promises in new Chrome. An effect must not return them, or React crashes.
 
+- Cloudflare serves static files whole, so Safari and chapter links could not use the video. `site/worker.js` sends parts of it. The live asset store sends no `content-length`, though the local one does, so the build writes the size in. Test partial loading on the live page.
 - The demo music is by Josh Woodward, CC BY 4.0. His credit must stay on the page and in the video. The page says that his vocal stands in for the singer and that the narrator is an AI voice.
 - Pasted lyrics often say "Chorus" instead of repeating it. Forced aligners such as Qwen3 assume every sung word is present, so they fail. `lyrics.time_sheet` matches the sheet to the transcript instead.
 - Averaged beats gave a tempo up to 3 bpm off. `music.find_pulse` fits one pulse to the whole song. It assumes a steady tempo, so live recordings may drift.
