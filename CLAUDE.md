@@ -37,7 +37,7 @@ cd site/film && uv run --project ../../engine --with playwright --with pillow py
 
 After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`. The page groups the film's 12 chapters under 7 words.
 
-The page keeps words to a minimum and is always dark. `strings.js` draws the demo song as strings, with the singer in colour. Their thickness is the clip's real loudness, kept in `sound.js`, so a new clip needs new letters there.
+The page keeps words to a minimum and looks like a music fantasy: a lake at night where the song is the northern lights and the visitor sings from a boat. It turns to dawn further down. `sky.js` paints the sky, `strings.js` the strings and the notes that rise when the singer is turned down. All of them follow the demo clip's real loudness, kept in `sound.js`, so a new clip needs new letters there. The app itself stays plain.
 
 ## Stack choice
 
