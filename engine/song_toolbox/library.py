@@ -4,8 +4,11 @@ import ctypes
 import hashlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -14,6 +17,7 @@ from . import covers
 from . import lyrics as ly
 
 AUDIO = {".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg", ".opus", ".aiff", ".aif", ".wma"}
+VIDEO = {".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"}
 
 
 class NotPlayable(ValueError):
@@ -38,6 +42,22 @@ def copy(source: Path, target: Path) -> None:
         target.chmod(0o644)
         return
     shutil.copyfile(source, target)
+
+
+def sound_of(video: Path, name: str, folder: Path) -> Path:
+    """The sound of a video file as its own file. A locked video is refused, never opened."""
+    streams = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(video)], capture_output=True, text=True, errors="replace").stderr
+    if re.search(r"\b(drms|drmi|drmt|enca|encv|encrypted)\b", streams, re.I):
+        raise Locked(name)
+    found = re.search(r"Stream #.*Audio: (\w+)", streams)
+    if not found:
+        raise NotPlayable(f"{name} has no sound that could be read.")
+    target = folder / "sound.m4a"
+    codec = ["copy"] if found[1] == "aac" else ["aac", "-b:a", "256k"]
+    done = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(video), "-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", *codec, str(target)], capture_output=True)
+    if done.returncode:
+        raise NotPlayable(f"{name} could not be read. It may be damaged or copy-protected.")
+    return target
 
 
 class Library:
@@ -67,20 +87,28 @@ class Library:
             return song
 
     def add(self, path: Path, name: str | None = None, source: dict | None = None) -> dict:
-        import mutagen
-
         name = name or path.name
         suffix = Path(name).suffix.lower()
         if suffix == ".m4p":
             raise Locked(name)
-        if suffix not in AUDIO:
-            raise NotPlayable(f"{name} is not an audio file Song Toolbox can open.")
+        if suffix not in AUDIO | VIDEO:
+            raise NotPlayable(f"{name} is not a file Song Toolbox can open.")
         with path.open("rb") as f:
             song_id = hashlib.file_digest(f, "sha256").hexdigest()[:16]
         try:
             return self.get(song_id)
         except KeyError:
             pass
+        if suffix in AUDIO:
+            return self._keep(song_id, path, name, source)
+        with tempfile.TemporaryDirectory() as folder:
+            return self._keep(song_id, sound_of(path, name, Path(folder)), name, source)
+
+    def _keep(self, song_id: str, path: Path, name: str, source: dict | None) -> dict:
+        import mutagen
+
+        # A video keeps its name, though only its sound is stored.
+        suffix = path.suffix.lower() if Path(name).suffix.lower() in VIDEO else Path(name).suffix.lower()
         try:
             tags = mutagen.File(path, easy=True)
         except mutagen.MutagenError:

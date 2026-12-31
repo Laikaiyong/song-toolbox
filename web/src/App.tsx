@@ -106,6 +106,7 @@ export function App() {
         void attempt(api.leaveQueue(next.id), setSingers);
       },
       addMusic: () => setAdding(true),
+      closeAdding: () => setAdding(false),
       bringPlaylists: () => { setAdding(false); setBringing(true); },
     };
   }, [songs, playlists, singers, folder, setFolder, refresh, say, attempt]);

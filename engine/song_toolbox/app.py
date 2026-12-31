@@ -18,12 +18,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from . import lyrics as ly
-from . import covers, folder, links, music, render, songlists, sources, stores
+from . import covers, discs, folder, links, music, render, songlists, sources, stores
 from .library import Library, NotPlayable, write_json
 from .party import Party
 from .pipeline import MODEL_BYTES, Engine
 from .playlists import Playlists
 from .recordings import Levels, Recordings, TakeIn
+from .servers import MusicServer, ServerProblem
 from .singers import Pick, SingerQueue
 
 PORT = int(os.environ.get("SONG_TOOLBOX_PORT", "4870"))
@@ -101,6 +102,21 @@ class FolderIn(BaseModel):
     prepare: bool = True
 
 
+class ServerIn(BaseModel):
+    address: str = Field(min_length=1, max_length=300)
+    user: str = Field(min_length=1, max_length=200)
+    password: str = Field(max_length=500)
+
+
+class ServerSongIn(BaseModel):
+    id: str = Field(max_length=80)
+
+
+class DiscSongIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    artist: str = Field("", max_length=200)
+
+
 class SettingsIn(BaseModel):
     voice_low: float | None = Field(None, ge=24, le=100)
     voice_high: float | None = Field(None, ge=24, le=100)
@@ -117,6 +133,7 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     recordings = Recordings(library)
     playlists = Playlists(library)
     music_folder = folder.MusicFolder(library, engine)
+    music_server = MusicServer(library)
     if watch:
         music_folder.start()
 
@@ -137,6 +154,10 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
 
     @app.exception_handler(NotPlayable)
     async def unplayable(_, error):
+        return JSONResponse({"detail": str(error)}, 422)
+
+    @app.exception_handler(ServerProblem)
+    async def server_problem(_, error):
         return JSONResponse({"detail": str(error)}, 422)
 
     @app.exception_handler(httpx.HTTPError)
@@ -190,6 +211,41 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     @app.post("/api/folder/pick")
     def pick_folder():
         return {"path": folder.pick()}
+
+    @app.get("/api/server")
+    def read_server():
+        return music_server.state()
+
+    @app.put("/api/server")
+    def connect_server(body: ServerIn):
+        music_server.connect(body.address, body.user, body.password)
+        return music_server.state()
+
+    @app.delete("/api/server", status_code=204)
+    def disconnect_server():
+        music_server.disconnect()
+
+    @app.get("/api/server/songs")
+    def search_server(q: str = Query(min_length=1, max_length=200)):
+        return music_server.search(q)
+
+    @app.post("/api/server/songs")
+    def add_from_server(body: ServerSongIn):
+        with tempfile.TemporaryDirectory() as tmp:
+            return music_server.add(body.id, Path(tmp))
+
+    @app.get("/api/discs")
+    def list_discs():
+        return discs.all_discs()
+
+    @app.get("/api/discs/{disc}/names")
+    def disc_names(disc: str):
+        return discs.names(disc)
+
+    @app.post("/api/discs/{disc}/tracks/{number}")
+    def add_from_disc(disc: str, number: int, body: DiscSongIn):
+        with tempfile.TemporaryDirectory() as tmp:
+            return discs.add(library, disc, number, body.title, body.artist, Path(tmp))
 
     @app.get("/api/stores")
     def list_stores():

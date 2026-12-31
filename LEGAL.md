@@ -14,13 +14,28 @@ Checked 2026-12-30. These are design rules, not legal advice.
 6. **The music folder is only read.** `folder.py` copies files into the library and leaves locked ones out. It must never try to open a locked file.
 7. **Only offer music with a licence that allows changes.** `sources.py` accepts CC BY, CC BY-SA and public domain. It reads the licence from the archive, never from the browser. It only accepts the `netlabels` collection, because uploaders elsewhere mark famous commercial songs as open.
 8. **Model weights need their own licence check.** Demucs code is MIT, but its author says the weights are for scientific use only. We use Mel-Band RoFormer by Kimberley Jensen and Whisper, both published as MIT.
-9. **Check library licences too.** `diffq` is non-commercial only. `pyproject.toml` keeps it out. Do not let it back in.
+9. **A new source must pass four checks in the code before a song is saved.** The site's terms allow apps to download. The song's licence allows changes, or the user owns the copy. The file is not locked. The artist, licence and link stay with the song.
+10. **Check library licences too.** `diffq` is non-commercial only. `pyproject.toml` keeps it out. Do not let it back in.
+
+## Sources looked at and left out
+
+Checked 2026-12-31.
+
+| Source | Why |
+|---|---|
+| YouTube, Vimeo, Dailymotion, Spotify, Apple Music as downloads | Their terms forbid it |
+| Plex | [Its terms](https://www.plex.tv/about/privacy-legal/plex-terms-of-service/) make anyone who offers an app for it let Plex pass that app on without restriction. The AGPL does not allow us to promise that. People can watch their Plex music folder instead |
+| Jamendo | [Its API rules](https://devportal.jamendo.com/api_terms_of_use) forbid apps that offer offline access. Needs their written permission |
+| ccMixter | Its server refuses downloads from outside its pages. Needs their written permission. Do not fake the address it checks |
+| Audius | Tracks are marked "All rights reserved", also those with a download button |
 
 ## Famous songs
 
 | What a user does | Where that stands |
 |---|---|
 | Plays, re-keys or sings a song they bought, at home | The normal use. Rules on private copies differ by country, and some do not allow copying your own CD |
+| Copies a CD they own | Allowed for yourself in many countries, but not in all. The app says so |
+| Adds the sound of a video | Fine for videos they made or may use. Locked videos are refused |
 | Adds a song saved inside a streaming app | Blocked. The files are locked, and removing the lock is illegal in many countries |
 | Posts a recording, mix or video | Needs permission. Platforms may mute it, take it down or pay the owner instead |
 | Sings in a bar, shop or event | The venue needs a public performance licence, and often a separate karaoke licence |

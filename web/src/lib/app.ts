@@ -17,6 +17,7 @@ export type App = {
   sing: (song: Song, singer?: string) => void;
   singNext: () => void;
   addMusic: () => void;
+  closeAdding: () => void;
   bringPlaylists: () => void;
 };
 

@@ -15,7 +15,7 @@ export type Song = {
   added: number;
   favourite: boolean;
   cover: boolean;
-  source: { kind: "file" } | { kind: "archive"; url: string; licence: string };
+  source: { kind: "file" | "server" | "cd" } | { kind: "archive"; url: string; licence: string };
   status: Status;
   error: string | null;
   analysis: Analysis | null;
@@ -26,6 +26,10 @@ export type Lyrics = { language: string; origin: "transcribed" | "supplied" | "s
 export type SharedEntry = { id: number; rights: "mine" | "open" | "unsure"; lines: Line[] | null; created: number };
 export type Settings = { voice_low: number | null; voice_high: number | null; server: string; country: string };
 export type MusicFolder = { path: string | null; prepare: boolean; open: boolean; left: number; added: number; locked: number; unreadable: number; suggestion: string | null; picker: boolean };
+export type MusicServer = { kind: "Subsonic" | "Jellyfin"; url: string; user: string };
+export type ServerSong = { id: string; title: string; artist: string; seconds: number };
+export type Disc = { id: string; name: string; tracks: { number: number; title: string; seconds: number }[] };
+export type DiscNames = { album: string; exact: boolean; tracks: { title: string; artist: string }[] };
 export type StoreFind = { country: string; itunes: { title: string; artist: string; same_name: boolean; price: number; currency: string; url: string } | null; bandcamp: string };
 export type ArchiveHit = { identifier: string; title: string; creator?: string | string[]; licenseurl: string };
 export type ArchiveItem = {
@@ -122,6 +126,14 @@ export const api = {
   watchFolder: (path: string, prepare: boolean) => json<MusicFolder>("PUT", "/folder", { path, prepare }),
   forgetFolder: () => json<MusicFolder>("DELETE", "/folder"),
   pickFolder: () => json<{ path: string | null }>("POST", "/folder/pick"),
+  server: () => json<MusicServer | null>("GET", "/server"),
+  connectServer: (address: string, user: string, password: string) => json<MusicServer>("PUT", "/server", { address, user, password }),
+  disconnectServer: () => json<void>("DELETE", "/server"),
+  searchServer: (q: string) => json<ServerSong[]>("GET", `/server/songs?${new URLSearchParams({ q })}`),
+  addFromServer: (id: string) => json<Song>("POST", "/server/songs", { id }),
+  discs: () => json<Disc[]>("GET", "/discs"),
+  discNames: (disc: string) => json<DiscNames | null>("GET", `/discs/${disc}/names`),
+  addFromDisc: (disc: string, number: number, title: string, artist: string) => json<Song>("POST", `/discs/${disc}/tracks/${number}`, { title, artist }),
   stores: () => json<{ home: string; countries: string[] }>("GET", "/stores"),
   findInStores: (title: string, artist: string) => json<StoreFind>("GET", `/stores/find?${new URLSearchParams({ title, artist })}`),
   searchArchive: (q: string) => json<ArchiveHit[]>("GET", `/archive?q=${encodeURIComponent(q)}`),

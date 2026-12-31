@@ -32,7 +32,10 @@ It is also an ordinary music player, with playlists, favourites, shuffle and an 
 
 | Source | Play in Song Toolbox | Everything in the table above |
 |---|---|---|
-| Your own files: downloads you bought, your CDs, your recordings | Yes | Yes |
+| Your own files: downloads you bought, your recordings | Yes | Yes |
+| Your own videos: MP4, MOV, M4V, WebM, MKV or AVI | Yes, the sound | Yes |
+| Your CDs, on a Mac with a disc drive | Yes | Yes |
+| Your own music server: Navidrome, Jellyfin and others that work with Subsonic apps | Yes | Yes |
 | Free music from small labels, searched inside the app | Yes | Yes |
 | YouTube, Vimeo and SoundCloud links | Yes, in the singing queue | No. They play in their own player, unchanged and with their ads. YouTube links also get speed, repeat, words and a voice recording |
 | Spotify and Apple Music | Your playlists, as lists of song names | No. The music is locked to their apps |
@@ -43,7 +46,7 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 Needs Apple Silicon and macOS 14 or newer.
 
-1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 544 MB.
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 504 MB.
 2. Open it and drag Song Toolbox to Applications.
 3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 
@@ -87,5 +90,4 @@ Chosen from requests in other open-source karaoke projects:
 1. Installers for Windows and Linux
 2. Pitch guide and score
 3. Romanised lyrics for Japanese, Chinese and Korean, and translations
-4. Navidrome, Jellyfin and Plex libraries
-5. Export a karaoke video
+4. Export a karaoke video

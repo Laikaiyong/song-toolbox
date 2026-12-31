@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import WebKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -130,7 +131,7 @@ extension AppDelegate: WKUIDelegate {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
         panel.canChooseDirectories = parameters.allowsDirectories
-        panel.allowedContentTypes = [.audio, .zip, .json, .commaSeparatedText, .plainText]
+        panel.allowedContentTypes = [.audio, .movie, UTType(filenameExtension: "mkv") ?? .movie, .zip, .json, .commaSeparatedText, .plainText]
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 

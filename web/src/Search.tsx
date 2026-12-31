@@ -1,12 +1,13 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AddTrack } from "@/components/AddTrack";
 import { KaraokeSearch } from "@/components/KaraokeSearch";
+import { ServerSongs } from "@/components/ServerSongs";
 import { SongRows } from "@/components/Songs";
 import { Button } from "@/components/ui/button";
 import { api, type ArchiveHit, type ArchiveItem, clock } from "@/lib/api";
 import { go, type Route, useApp } from "@/lib/app";
 import { isLink } from "@/lib/embeds";
-import { prepares } from "./AddMusic";
 
 export const searchPath = (query: string, online = false) => `search?q=${encodeURIComponent(query)}${online ? "&online" : ""}`;
 
@@ -23,6 +24,7 @@ export function Search({ route: { query, online } }: { route: Route }) {
           {mine.length ? <SongRows songs={mine} /> : <p className="text-soft">None of your songs match “{query}”.</p>}
         </section>
       )}
+      {words.length > 0 && <ServerSongs query={query.trim()} />}
       <section>
         <h2 className="font-bold text-xl">Free music</h2>
         <p className="mb-4 text-soft">Released by small labels on the Internet Archive, under licences that let you change and share it.</p>
@@ -61,12 +63,10 @@ function PastedLink({ link }: { link: string }) {
 }
 
 function Online({ query }: { query: string }) {
-  const { refresh, say, attempt, addMusic } = useApp();
+  const { say, addMusic } = useApp();
   const [hits, setHits] = useState<ArchiveHit[] | null>(null);
   const [item, setItem] = useState<{ hit: ArchiveHit; found: ArchiveItem | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [adding, setAdding] = useState<string | null>(null);
-  const [added, setAdded] = useState<string[]>([]);
 
   useEffect(() => {
     let gone = false;
@@ -97,15 +97,7 @@ function Online({ query }: { query: string }) {
             <li key={track.name} className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-raised/60">
               <span className="min-w-0 flex-1 truncate">{track.title}</span>
               <span className="text-sm text-soft tabular-nums">{clock(track.seconds)}</span>
-              <Button size="sm" variant="secondary" disabled={adding !== null || added.includes(track.name)} onClick={() => {
-                setAdding(track.name);
-                void attempt(api.addArchive(item.hit.identifier, track.name), (song) => {
-                  setAdded((list) => [...list, track.name]);
-                  say(`${track.title} added to your songs.`);
-                  if (prepares() && song.status === "added") void attempt(api.karaoke(song.id), refresh);
-                  else void refresh();
-                }).then(() => setAdding(null));
-              }}><Download size={16} /> {adding === track.name ? "Downloading…" : added.includes(track.name) ? "Added" : "Add"}</Button>
+              <AddTrack title={track.title} add={() => api.addArchive(item.hit.identifier, track.name)} />
             </li>
           ))}
         </ul>

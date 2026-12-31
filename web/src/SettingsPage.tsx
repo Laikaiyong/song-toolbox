@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ServerForm } from "@/components/ServerForm";
 import { WatchFolder } from "@/components/WatchFolder";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -77,6 +78,10 @@ export function SettingsPage() {
           </Select>
         </label>
       )}
+
+      <h2 className="mt-10 font-bold text-2xl">Music server</h2>
+      <p className="mt-1 mb-3 text-soft">Navidrome, Jellyfin, or any other that works with Subsonic apps. Its songs then show up when you search, and you can copy them here to sing.</p>
+      <ServerForm />
 
       <h2 className="mt-10 font-bold text-2xl">Lyrics server</h2>
       <p className="mt-1 mb-3 text-soft">Optional. The address of a server where people share lyric timings. Nothing is sent until you press Share or Look for this song.</p>
