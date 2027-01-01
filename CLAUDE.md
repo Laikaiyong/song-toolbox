@@ -90,7 +90,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - With a VPN on, the default route is not the Wi-Fi address. `party.pick_address` reads the network cards instead.
 - `scrollIntoView` and `scrollTo` return promises in new Chrome. An effect must not return them, or React crashes.
 
-- Cloudflare serves static files whole, so Safari and chapter links could not use the video. `site/worker.js` sends parts of it. The live asset store sends no `content-length`, though the local one does, so the build writes the size in. Test partial loading on the live page.
+- Cloudflare serves static files whole, so Safari and chapter links could not use the video. `site/worker.js` sends parts of it. The live asset store sends no `content-length`, though the local one does, so the build writes the size in. Test partial loading on the live page. For a few minutes after a new video goes up it can answer 500, which then clears by itself.
 - The demo music is by Josh Woodward, CC BY 4.0. His credit must stay on the page and in the video. The page says that his vocal stands in for the singer and that the narrator is an AI voice.
 - Pasted lyrics often say "Chorus" instead of repeating it. Forced aligners such as Qwen3 assume every sung word is present, so they fail. `lyrics.time_sheet` matches the sheet to the transcript instead.
 - Averaged beats gave a tempo up to 3 bpm off. `music.find_pulse` fits one pulse to the whole song. It assumes a steady tempo, so live recordings may drift.
