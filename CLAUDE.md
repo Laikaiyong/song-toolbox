@@ -4,6 +4,7 @@ Free, donation-only karaoke and mixing app for music the user owns. Source is pu
 
 - `engine/`: Python, FastAPI. Local app and audio work. Also serves `web/dist`
 - `web/`: React, Vite, Tailwind. Live key and speed with Signalsmith Stretch in an AudioWorklet
+- `packaging/`: the Mac app in Swift, and the Windows launcher and installer, which GitHub Actions builds
 - `site/`: the landing page at https://songtoolbox.vandycklai.com, plain HTML with Vite on Cloudflare. `site/film/` makes its video by driving the real app
 - `lyrics-server/`: FastAPI and SQLite. Optional and separate
 
@@ -26,7 +27,16 @@ Mac app:
 ./packaging/mac/check.sh <library>    # drives the built app with a pretend microphone. Needs one song ready to sing
 ```
 
-The app itself has no deploy. It runs on the user's computer. To release: raise the version in `engine/pyproject.toml` and `web/package.json`, build, run `check.sh`, then `gh release create v<version>` with the DMG. Then change the version and size in `site/index.html`, where the download link names the file, and publish the page.
+Windows installer, built and tried on GitHub's Windows machine:
+
+```bash
+git push origin main:windows          # runs .github/workflows/windows.yml, about 30 minutes
+gh run download <run id> -D build/windows
+```
+
+Every text a user reads goes through `t()`. Its English is the key, so a text missing from `web/src/i18n/zh-Hans.json` does not compile. `zh-Hant.json` came from it with OpenCC `s2twp`. The engine writes English only, and `fromEngine` translates it in the page. The phone page and the Mac menus hold their own few words.
+
+The app itself has no deploy. It runs on the user's computer. To release: raise the version in `engine/pyproject.toml`, `engine/song_toolbox/__init__.py` and `web/package.json`, build, run `check.sh`, then `gh release create v<version>` with the DMG. Then change the version and size in `site/index.html`, where the download link names the file, and publish the page.
 
 Landing page and video:
 
@@ -51,6 +61,10 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 
 ## Learned
 
+- Pitch is scored with octaves folded, one semitone off allowed, in slots of 0.1 s. The original singer's own voice scored 100, and the same voice 3 semitones off scored 33.
+- pykakasi reads 君 as "kun" and 愛してる as "itoshiteru". `latin.py` uses MeCab with IPADIC instead.
+- A page in WKWebView only sees the languages listed in `CFBundleLocalizations`.
+- On Windows the engine gets a hidden console, so FFmpeg does not flash up windows. The launcher gives Edge its own profile, so the process ends when the window closes and the engine can stop.
 - Whisper starts a word up to 0.7 s early when silence comes before it. `lyrics.start_with_voice` moves it to where the separated voice begins. The player's clock itself was within 2 ms of the sound in Chrome and WebKit.
 - Only one thing plays at a time. `web/src/lib/sound.ts` decides, and Mix and Recordings stay mounted so they play on while the user is on another page.
 - Embedded players are driven with `postMessage`, not the services' scripts, because a script in this page could reach the local API. Vimeo takes `ended` as an event name and reports it as `finish`.

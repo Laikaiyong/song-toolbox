@@ -14,17 +14,19 @@ Song Toolbox turns a normal song file into something you can sing, re-key, pract
 |---|---|
 | A song with a singer on it | Separate volumes for the singer and the music, so you can take over or keep a quiet guide |
 | No lyrics | The words written down and lit up in time. Paste the real lyrics to correct them, or fix any word by hand |
+| Words in Chinese, Japanese or Korean | The same words in Latin letters under each line: pinyin, jyutping or romaji |
 | A song too high or too low | Any key, live, without changing the speed. Sing two notes once and it suggests a key for every song |
 | A line you keep getting wrong | That line on repeat, as slowly as you need |
 | A YouTube video to practise with | Half speed, one part on repeat, your words beside it, and a recording of your voice alone |
 | Your own voice | A recording over the music, with levels and timing you can change afterwards |
+| A microphone | The tune drawn as you sing, your own pitch on it, and a score out of 100. Reverb and echo if you want them |
 | Two or three songs | One mix, matched in key and beat |
 | Playlists on Spotify or Apple Music | The same lists here. Songs you have as files are ready to sing. For the rest it shows where to buy the file, or takes a karaoke video |
 | A folder of music | Every song in it, and new ones by themselves when you buy one or copy a CD |
 | A room full of friends | A singing queue. They scan a code and pick songs on their phones |
-| A finished mix or recording | MP3, M4A, FLAC, WAV or OGG |
+| A finished mix or recording | MP3, M4A, FLAC, WAV or OGG, or a karaoke video with the words lighting up |
 
-It is also an ordinary music player, with playlists, favourites, shuffle and an up-next list.
+It is also an ordinary music player, with playlists, favourites, shuffle and an up-next list. The app speaks English, 简体中文 and 繁體中文.
 
 ![Your songs, and what you can do with them](docs/songs.png)
 
@@ -47,13 +49,24 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 Needs Apple Silicon and macOS 14 or newer.
 
-1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 504 MB.
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 520 MB.
 2. Open it and drag Song Toolbox to Applications.
 3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 
+## Install on Windows
+
+Needs 64-bit Windows 10 or 11 on an Intel or AMD processor. This is the first Windows version, tested on GitHub's computers and not yet on a real home PC. Please [report what goes wrong](https://github.com/Laikaiyong/song-toolbox/issues).
+
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), the file that ends in `windows-setup.exe`.
+2. Open it. Windows warns you, because the app is not signed with a paid certificate. Choose More info, then Run anyway.
+
+Making a karaoke version is much slower than on a Mac, because it uses the processor and not the graphics card. Copying from CDs works on a Mac only.
+
+## First use
+
 The first karaoke song also downloads about 2.5 GB of models.
 
-To build the installer yourself, run `./packaging/mac/build.sh`. It writes to `build/mac`.
+To build the installers yourself, run `./packaging/mac/build.sh` on a Mac or `packaging/windows/build.ps1` on Windows. They write to `build`.
 
 ## Run it from source
 
@@ -78,17 +91,16 @@ These help just as much:
 
 - Star this repository, so others can find it
 - [Report a problem](https://github.com/Laikaiyong/song-toolbox/issues), or tell us which song came out badly
-- Fix something, or translate it
+- Fix something, or translate it. The app's words are in `web/src/i18n`, and each English text is the key
 
 ## Tested
 
-On an M2 Max Mac, with three CC BY songs by [Josh Woodward](https://www.joshwoodward.com), who also made the songs and the cover in the pictures, one song takes about 95 seconds to prepare. Windows, Linux, NVIDIA cards and languages other than English have not been tested.
+On an M2 Max Mac, with three CC BY songs by [Josh Woodward](https://www.joshwoodward.com), who also made the songs and the cover in the pictures, one song takes about 95 seconds to prepare. Words in English and Chinese were tried. Linux, NVIDIA cards, and lyrics in other languages have not been tested.
 
 ## Next
 
 Chosen from requests in other open-source karaoke projects:
 
-1. Installers for Windows and Linux
-2. Pitch guide and score
-3. Romanised lyrics for Japanese, Chinese and Korean, and translations
-4. Export a karaoke video
+1. An installer for Linux
+2. Translated lyrics under the original words
+3. Use the graphics card on Windows
