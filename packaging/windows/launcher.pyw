@@ -53,7 +53,7 @@ def start_engine(port: int) -> subprocess.Popen:
         # The engine gets a hidden console. FFmpeg shares it, so no black windows flash by.
         return subprocess.Popen(
             [HERE / "python" / "python.exe", "-I", "-B", "-X", "utf8", "-c", "from song_toolbox.app import main; main()"],
-            env=environment, stdin=subprocess.PIPE, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW,
+            env=environment, stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW,
         )
 
 
@@ -106,7 +106,7 @@ def main() -> None:
         show(address)
     finally:
         PORT_FILE.unlink(missing_ok=True)
-        engine.stdin.close()
+        engine.terminate()
         engine.wait(10)
 
 

@@ -23,16 +23,19 @@ pictures.mkdir(parents=True, exist_ok=True)
 def until(what: str, test, seconds: int):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
-        if found := test():
-            return found
+        try:
+            if found := test():
+                return found
+        except TimeoutError:
+            print("no answer to", what)
         time.sleep(1)
     print((DATA / "log.txt").read_text(encoding="utf-8", errors="replace")[-4000:])
     raise SystemExit(f"Waited too long for: {what}")
 
 
-def call(method: str, path: str, body: bytes | None = None, kind: str = "application/json") -> bytes:
+def call(method: str, path: str, body: bytes | None = None, kind: str = "application/json", seconds: int = 60) -> bytes:
     request = urllib.request.Request(f"{address}/api{path}", body, {"Origin": address, "Content-Type": kind}, method=method)
-    with urllib.request.urlopen(request, timeout=900) as response:
+    with urllib.request.urlopen(request, timeout=seconds) as response:
         return response.read()
 
 
@@ -87,7 +90,7 @@ lyrics = json.loads(call("GET", f"/songs/{song}/lyrics"))
 print("words:", " / ".join(" ".join(w["text"] for w in line["words"]) for line in lyrics["lines"]))
 assert lyrics["lines"]
 print("notes in the tune:", len(json.loads(call("GET", f"/songs/{song}/melody"))))
-(pictures / "karaoke.mp4").write_bytes(call("POST", f"/songs/{song}/video", json.dumps({"shape": "wide", "latin": False, "semitones": 2, "rate": 1, "vocals": 0}).encode()))
+(pictures / "karaoke.mp4").write_bytes(call("POST", f"/songs/{song}/video", json.dumps({"shape": "wide", "latin": False, "semitones": 2, "rate": 1, "vocals": 0}).encode(), seconds=900))
 subprocess.run([APP / "bin/ffmpeg.exe", "-v", "error", "-y", "-ss", "4", "-i", pictures / "karaoke.mp4", "-frames:v", "1", pictures / "karaoke.png"], check=True)
 print("video saved")
 

@@ -17,6 +17,7 @@ import httpx
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+import psutil
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from . import lyrics as ly
@@ -697,7 +698,11 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
 
 def stop_with_parent() -> None:
     """The desktop app holds our input open. When it quits or crashes, that closes and so do we."""
-    sys.stdin.buffer.read()
+    if sys.platform == "win32":
+        # There, a thread waiting for input freezes every library that looks at the input while it loads.
+        psutil.Process(os.getppid()).wait()
+    else:
+        sys.stdin.buffer.read()
     os._exit(0)
 
 
