@@ -60,7 +60,7 @@ Needs 64-bit Windows 10 or 11 on an Intel or AMD processor. This is the first Wi
 1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), the file that ends in `windows-setup.exe`.
 2. Open it. Windows warns you, because the app is not signed with a paid certificate. Choose More info, then Run anyway.
 
-Making a karaoke version is much slower than on a Mac, because it uses the processor and not the graphics card. Copying from CDs works on a Mac only.
+Making a karaoke version is slow on Windows, because it uses the processor and not the graphics card. Thirteen seconds of music took about two minutes on a 4-core test machine, so a whole song may take 20 to 30 minutes. Copying from CDs works on a Mac only.
 
 ## First use
 

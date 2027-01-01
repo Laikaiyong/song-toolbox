@@ -9,6 +9,17 @@ enum Probe {
     static func prepare(_ settings: WKWebViewConfiguration) {
         // WebKit's own pretend microphone, so a test never asks for or uses the real one.
         settings.preferences.setValue(true, forKey: "mockCaptureDevicesEnabled")
+        // The pretend microphone beeps, and someone may be working at this Mac.
+        let silent = """
+        const connect = AudioNode.prototype.connect;
+        AudioNode.prototype.connect = function (to, ...rest) {
+          if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...rest);
+          const quiet = new GainNode(this.context, { gain: 0 });
+          connect.call(quiet, to);
+          return connect.call(this, quiet, ...rest);
+        };
+        """
+        settings.userContentController.addUserScript(WKUserScript(source: silent, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
     static func run(_ delegate: AppDelegate) {

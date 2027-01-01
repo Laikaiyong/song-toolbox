@@ -64,6 +64,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - Pitch is scored with octaves folded, one semitone off allowed, in slots of 0.1 s. The original singer's own voice scored 100, and the same voice 3 semitones off scored 33.
 - pykakasi reads 君 as "kun" and 愛してる as "itoshiteru". `latin.py` uses MeCab with IPADIC instead.
 - A page in WKWebView only sees the languages listed in `CFBundleLocalizations`.
+- Tests must not make a sound on this Mac. `Probe.swift` silences test builds, and Chrome tests need `--mute-audio`.
 - On Windows a thread that waits on `stdin` froze the whole engine when PyTorch loaded. There it waits for the launcher process to end instead.
 - On Windows the engine gets a hidden console, so FFmpeg does not flash up windows. The launcher gives Edge its own profile, so the process ends when the window closes and the engine can stop.
 - Whisper starts a word up to 0.7 s early when silence comes before it. `lyrics.start_with_voice` moves it to where the separated voice begins. The player's clock itself was within 2 ms of the sound in Chrome and WebKit.
