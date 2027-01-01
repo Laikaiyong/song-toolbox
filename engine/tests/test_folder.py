@@ -99,6 +99,7 @@ def test_the_copy_does_not_depend_on_the_folder(watcher, library, music):  # noq
 
 def test_whole_disks_and_the_library_itself_are_refused(client, library, music, monkeypatch):  # noqa: F811
     monkeypatch.setenv("HOME", str(music.parent))
+    monkeypatch.setenv("USERPROFILE", str(music.parent))
     for path in ("/", str(music.parent), str(library.root / "songs"), str(music / "missing"), "music"):
         assert client.put("/api/folder", json={"path": path}).status_code == 422, path
     assert client.put("/api/folder", json={"path": str(music), "prepare": False}).json()["path"] == str(music.resolve())

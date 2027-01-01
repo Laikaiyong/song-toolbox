@@ -86,7 +86,7 @@ class MusicFolder:
         if not folder.is_absolute() or not folder.is_dir():
             raise BadFolder("That folder was not found.")
         folder = folder.resolve()
-        if folder in (Path.home().resolve(), *Path.home().resolve().parents) or folder.is_relative_to(self.library.root.resolve()):
+        if folder == folder.parent or folder in (Path.home().resolve(), *Path.home().resolve().parents) or folder.is_relative_to(self.library.root.resolve()):
             raise BadFolder("Choose the folder that holds your music, not a whole disk or home folder.")
         with self._lock:
             if self._data["path"] != str(folder):

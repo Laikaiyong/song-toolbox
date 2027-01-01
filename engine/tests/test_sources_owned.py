@@ -2,6 +2,7 @@
 
 import plistlib
 import subprocess
+import sys
 
 import httpx
 import pytest
@@ -83,7 +84,8 @@ def test_the_password_is_never_sent_or_kept(client, library, navidrome):  # noqa
     connect(client)
     kept = library.root / "server.json"
     assert "right" not in kept.read_text() + "".join(navidrome["asked"])
-    assert kept.stat().st_mode & 0o077 == 0
+    # Windows keeps other users out of the home folder in another way.
+    assert sys.platform == "win32" or kept.stat().st_mode & 0o077 == 0
     client.delete("/api/server")
     assert not kept.exists() and client.get("/api/server").json() is None
 
@@ -131,6 +133,7 @@ def test_a_disc_is_known_by_its_track_positions(disc):
         assert discs._contents(disc) == (starts, 95462)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Discs are read on a Mac only")
 def test_reads_the_mac_list_of_discs(monkeypatch):
     listing = "/dev/disk3s1s1 on / (apfs, sealed)\n/dev/disk9 on /Volumes/Audio CD (cddafs, local, nodev, noowners)\n"
     monkeypatch.setattr(discs.sys, "platform", "darwin")
