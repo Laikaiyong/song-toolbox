@@ -49,7 +49,7 @@ Any artist works if you have the file. [LEGAL.md](LEGAL.md) explains why the lim
 
 Needs Apple Silicon and macOS 14 or newer.
 
-1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 520 MB.
+1. [Download the installer](https://github.com/Laikaiyong/song-toolbox/releases/latest), about 509 MB.
 2. Open it and drag Song Toolbox to Applications.
 3. Open the app. macOS blocks it the first time, because it is not signed with a paid Apple Developer ID. Go to System Settings, Privacy & Security, and choose Open Anyway.
 
