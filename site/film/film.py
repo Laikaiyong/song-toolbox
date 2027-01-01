@@ -47,7 +47,7 @@ LINES = {
     "mix": (27.07, 29.8, "Mix up to three songs, matched in key and beat."),
     "friends": (29.94, 32.55, "Friends scan a code, and pick songs on their own phones."),
     "languages": (32.56, 34.4, "And it speaks thirteen languages."),
-    "end": (34.49, 40.12, "Song Toolbox is free and open source. No ads, and no account. Get it for Mac, or Windows."),
+    "end": (34.49, 38.66, "Song Toolbox is free and open source. Get it for Mac, or Windows."),
 }
 
 
