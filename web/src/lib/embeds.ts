@@ -57,3 +57,6 @@ export const karaokeOnYouTube = (query: string) => {
   const song = query.replace(/official|(music|lyrics?) video|\bMV\b|\blyrics?\b|官方|完整版|歌[詞词]版?|[【】《》()[\]|-]/gi, " ").replace(/\s+/g, " ").trim();
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song || query} karaoke`)}`;
 };
+
+/** Links to these services go in the sing queue. Any other link is taken as one to a file. */
+export const playsHere = (link: string) => /^(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|soundcloud\.com)(\/|$)/i.test(link.trim());

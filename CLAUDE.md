@@ -59,6 +59,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 - YouTube's `oembed` accepts videos that their owner blocks in other players. Only the player knows, and sends `onError` 150 as it loads. `LinkCheck` shows each queued video once to find out.
 - Apple's store search only knows a translated name in many countries: 晴天 is "Sunny Day" in Malaysia. `stores.py` then offers it as a guess, and the playlist remembers the shop's name so the bought file still fills the gap. `stores.json` lists the countries where the search returned a price on 2026-12-31.
 - `servers.py` was tested against real Navidrome 0.66 and Jellyfin 12.4. Jellyfin ignores an id it cannot read and answers with any song, so the id is compared.
+- `weblinks.py` takes one file from a link. Ripping sites hand out links on the services' own sound servers, such as `googlevideo.com`, so those are in its refused list too. Dropbox links were only tested against a pretend server.
 - CDs: macOS mounts one as `cddafs` with a sound file for each track and a `.TOC.plist`. No drive was at hand, so this was tested with a copy of that layout only. MusicBrainz often answers 503, hence the retries.
 - The engine opens the Mac's folder window with `osascript`, because a web page never learns a folder's path.
 - `AppDelegate` decides which files the Mac app can open. A new `<input type="file">` type must be added there too.

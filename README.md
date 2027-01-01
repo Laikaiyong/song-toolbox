@@ -34,6 +34,7 @@ It is also an ordinary music player, with playlists, favourites, shuffle and an 
 |---|---|---|
 | Your own files: downloads you bought, your recordings | Yes | Yes |
 | Your own videos: MP4, MOV, M4V, WebM, MKV or AVI | Yes, the sound | Yes |
+| A link straight to a music or video file, such as a band's download or a Dropbox file | Yes | Yes |
 | Your CDs, on a Mac with a disc drive | Yes | Yes |
 | Your own music server: Navidrome, Jellyfin and others that work with Subsonic apps | Yes | Yes |
 | Free music from small labels, searched inside the app | Yes | Yes |

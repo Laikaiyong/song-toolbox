@@ -15,7 +15,7 @@ export type Song = {
   added: number;
   favourite: boolean;
   cover: boolean;
-  source: { kind: "file" | "server" | "cd" } | { kind: "archive"; url: string; licence: string };
+  source: { kind: "file" | "server" | "cd" } | { kind: "link"; url: string } | { kind: "archive"; url: string; licence: string };
   status: Status;
   error: string | null;
   analysis: Analysis | null;
@@ -105,6 +105,7 @@ export const api = {
     form.append("file", file);
     return json<Song>("POST", "/songs", form);
   },
+  addFromLink: (link: string) => json<Song>("POST", "/songs/from-link", { link }),
   update: (id: string, change: Partial<Pick<Song, "title" | "artist" | "favourite">>) => json<Song>("PATCH", `/songs/${id}`, change),
   remove: (id: string) => json<void>("DELETE", `/songs/${id}`),
   karaoke: (id: string) => json<Song>("POST", `/songs/${id}/karaoke`),

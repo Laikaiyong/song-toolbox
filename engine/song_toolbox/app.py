@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from . import lyrics as ly
-from . import covers, discs, folder, links, music, render, songlists, sources, stores
+from . import covers, discs, folder, links, music, render, songlists, sources, stores, weblinks
 from .library import Library, NotPlayable, write_json
 from .party import Party
 from .pipeline import MODEL_BYTES, Engine
@@ -62,6 +62,11 @@ class BringIn(BaseModel):
 
 class LinkIn(BaseModel):
     link: str = Field(min_length=1, max_length=500)
+
+
+class WebLinkIn(BaseModel):
+    # Links to shared files carry long keys.
+    link: str = Field(min_length=1, max_length=4000)
 
 
 class SheetIn(BaseModel):
@@ -268,6 +273,14 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
                 tmp.write(chunk)
             tmp.flush()
             return library.add(Path(tmp.name), name=name)
+
+    @app.post("/api/songs/from-link")
+    def add_from_link(body: WebLinkIn):
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                return weblinks.add(library, body.link, Path(tmp))
+            except weblinks.BadWebLink as error:
+                raise HTTPException(422, str(error))
 
     @app.get("/api/archive")
     def archive_search(q: str):
@@ -599,6 +612,8 @@ def main() -> None:
         threading.Thread(target=stop_with_parent, daemon=True).start()
 
     logging.basicConfig(level=logging.INFO)
+    # It logs whole addresses, and some hold keys to the user's files or server.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     library = Library(Path(os.environ.get("SONG_TOOLBOX_HOME", "~/Song Toolbox")).expanduser())
     engine = Engine(library)
     engine.start()

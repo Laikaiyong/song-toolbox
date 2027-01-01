@@ -44,6 +44,7 @@ export function SongMenu({ song, playlistId, className }: { song: Song; playlist
                   Free music: <a className="underline" href={song.source.licence} target="_blank" rel="noreferrer">licence</a>, <a className="underline" href={song.source.url} target="_blank" rel="noreferrer">source</a>
                 </p>
               )}
+              {song.source.kind === "link" && <p className="px-4 py-2 text-sm text-soft">Added from <a className="underline" href={song.source.url} target="_blank" rel="noreferrer">{new URL(song.source.url).hostname}</a></p>}
             </>
           );
         }}

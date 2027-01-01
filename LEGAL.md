@@ -17,6 +17,8 @@ Checked 2026-12-30. These are design rules, not legal advice.
 9. **A new source must pass four checks in the code before a song is saved.** The site's terms allow apps to download. The song's licence allows changes, or the user owns the copy. The file is not locked. The artist, licence and link stay with the song.
 10. **Check library licences too.** `diffq` is non-commercial only. `pyproject.toml` keeps it out. Do not let it back in.
 
+11. **A pasted link must lead to a file.** `weblinks.py` refuses streaming services and the servers that hold their sound, and checks again after every redirect. It does not read pages to look for a file in them. The link stays with the song, without the part after the question mark.
+
 ## Sources looked at and left out
 
 Checked 2026-12-31.

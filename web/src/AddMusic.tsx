@@ -1,5 +1,6 @@
 import { type ChangeEvent, useState } from "react";
 import { AddDisc } from "@/components/AddDisc";
+import { AddLink } from "@/components/AddLink";
 import { Button } from "@/components/ui/button";
 import { WatchFolder } from "@/components/WatchFolder";
 import { api } from "@/lib/api";
@@ -54,6 +55,7 @@ export function AddMusic({ onPicked, onSearch }: { onPicked: () => void; onSearc
           <input type="file" multiple accept="audio/*,video/*,.flac,.opus,.m4a,.mkv" className="sr-only" onChange={chosen} />
         </label>
       </div>
+      <AddLink onAdded={closeAdding} />
       <label className="flex items-start gap-3">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-text" checked={prepare} onChange={(e) => { setPrepares(e.target.checked); setPrepare(e.target.checked); }} />
         <span>Get them ready to sing <span className="block text-sm text-soft">Takes a minute or more per song. If you add more than {MOST_AT_ONCE}, choose the ones you want afterwards.</span></span>

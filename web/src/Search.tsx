@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AddLink } from "@/components/AddLink";
 import { AddTrack } from "@/components/AddTrack";
 import { KaraokeSearch } from "@/components/KaraokeSearch";
 import { ServerSongs } from "@/components/ServerSongs";
@@ -7,7 +8,7 @@ import { SongRows } from "@/components/Songs";
 import { Button } from "@/components/ui/button";
 import { api, type ArchiveHit, type ArchiveItem, clock } from "@/lib/api";
 import { go, type Route, useApp } from "@/lib/app";
-import { isLink } from "@/lib/embeds";
+import { isLink, playsHere } from "@/lib/embeds";
 
 export const searchPath = (query: string, online = false) => `search?q=${encodeURIComponent(query)}${online ? "&online" : ""}`;
 
@@ -15,7 +16,7 @@ export function Search({ route: { query, online } }: { route: Route }) {
   const { songs } = useApp();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const mine = words.length ? songs.filter((s) => words.every((w) => `${s.title} ${s.artist}`.toLowerCase().includes(w))) : [];
-  if (isLink(query)) return <PastedLink link={query.trim()} />;
+  if (isLink(query)) return playsHere(query) ? <PastedLink link={query.trim()} /> : <FileLink key={query} link={query.trim()} />;
   return (
     <div className="space-y-10">
       {words.length > 0 && (
@@ -44,6 +45,15 @@ export function Search({ route: { query, online } }: { route: Route }) {
         </section>
       )}
     </div>
+  );
+}
+
+function FileLink({ link }: { link: string }) {
+  return (
+    <section className="max-w-xl">
+      <h1 className="mb-4 text-2xl font-bold">Add this link</h1>
+      <AddLink start={link} onAdded={() => go("songs")} />
+    </section>
   );
 }
 

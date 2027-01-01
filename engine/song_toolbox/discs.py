@@ -79,7 +79,7 @@ def names(mount_id: str) -> dict | None:
     params = {"fmt": "json", "inc": "recordings artist-credits", "toc": " ".join(map(str, [1, len(starts), end, *starts]))}
     # It is run on donations and often answers "busy" for a moment.
     for wait in (2, 3, 4, 0):
-        answer = httpx.get(f"{MUSICBRAINZ}/{disc_id(starts, end)}", params=params, headers={"User-Agent": "song-toolbox/0.1.5"}, timeout=20)
+        answer = httpx.get(f"{MUSICBRAINZ}/{disc_id(starts, end)}", params=params, headers={"User-Agent": "song-toolbox/0.1.6"}, timeout=20)
         if answer.status_code != 503:
             break
         time.sleep(wait)
