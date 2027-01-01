@@ -1,0 +1,50 @@
+{
+ "de": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox ist nicht gestartet. Die Datei, die sich gleich öffnet, zeigt, was schiefgelaufen ist.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox ist in deinem Browser geöffnet. Klick auf „OK“, wenn du fertig bist, um es zu beenden."
+ },
+ "es": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox no se abrió. El archivo que se abre a continuación muestra qué falló.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox está abierto en tu navegador. Cuando termines, pulsa Aceptar para cerrarlo."
+ },
+ "fr": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox n’a pas démarré. Le fichier qui va s’ouvrir indique ce qui s’est passé.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox est ouvert dans votre navigateur. Quand vous avez fini, cliquez sur OK pour l’arrêter."
+ },
+ "id": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox tidak bisa dimulai. File yang terbuka berikutnya menunjukkan apa yang salah.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox terbuka di browser. Tekan OK kalau sudah selesai, untuk menghentikannya."
+ },
+ "ja": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolboxを起動できませんでした。次に開くファイルで原因を確認できます。",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolboxをブラウザで開きました。終わったら「OK」を押すと停止します。"
+ },
+ "ko": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox를 시작하지 못했어요. 다음에 열리는 파일에서 원인을 볼 수 있어요.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox가 브라우저에서 열렸어요. 다 쓰고 나서 ‘확인’을 누르면 종료돼요."
+ },
+ "ms": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox tidak dapat dimulakan. Fail yang dibuka selepas ini menunjukkan puncanya.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox dibuka dalam pelayar anda. Tekan OK apabila selesai, untuk menghentikannya."
+ },
+ "pt-BR": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "O Song Toolbox não abriu. O arquivo que abre a seguir mostra o que deu errado.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "O Song Toolbox está aberto no seu navegador. Quando terminar, clique em OK para encerrar."
+ },
+ "th": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox เปิดไม่สำเร็จ ไฟล์ที่จะเปิดขึ้นต่อไปจะบอกสาเหตุ",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox เปิดอยู่ในเบราว์เซอร์ของคุณ เมื่อใช้เสร็จแล้ว กด “ตกลง” เพื่อหยุดแอป"
+ },
+ "vi": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox không khởi động được. Tệp mở ra tiếp theo sẽ cho biết nguyên nhân.",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox đang mở trong trình duyệt của bạn. Khi dùng xong, hãy nhấn OK để dừng ứng dụng."
+ },
+ "zh-Hans": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox 没有启动。接下来打开的文件会显示原因。",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox 已在浏览器中打开。用完后按“确定”来停止它。"
+ },
+ "zh-Hant": {
+  "Song Toolbox did not start. The file that opens next shows what went wrong.": "Song Toolbox 沒有啟動。接下來開啟的檔案會顯示原因。",
+  "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": "Song Toolbox 已在瀏覽器中開啟。用完後按「確定」來停止它。"
+ }
+}

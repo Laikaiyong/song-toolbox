@@ -1,6 +1,8 @@
 """Starts the engine without a console window and shows its page in an Edge window of its own."""
 
 import ctypes
+import json
+import locale
 import os
 import socket
 import subprocess
@@ -15,16 +17,16 @@ DATA = Path(os.environ["LOCALAPPDATA"]) / "Song Toolbox"
 LOG, PORT_FILE = DATA / "log.txt", DATA / "port.txt"
 ALREADY_EXISTS = 183
 START_SECONDS = 180
-CHINESE = {
-    "Song Toolbox did not start. The file that opens next shows what went wrong.": ("Song Toolbox 没有启动。接下来打开的文件会显示原因。", "Song Toolbox 沒有啟動。接下來開啟的檔案會顯示原因。"),
-    "Song Toolbox is open in your browser. Press OK when you are done, to stop it.": ("Song Toolbox 已在浏览器中打开。用完后按“确定”来停止它。", "Song Toolbox 已在瀏覽器中開啟。用完後按「確定」來停止它。"),
-}
+TRADITIONAL = (0x404, 0xC04, 0x1404)
 
 
 def say(text: str) -> None:
-    language = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-    if language & 0x3FF == 4:
-        text = CHINESE[text][language in (0x404, 0xC04, 0x1404)]
+    number = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+    code = (locale.windows_locale.get(number) or "en").split("_")[0]
+    if code == "zh":
+        code = "zh-Hant" if number in TRADITIONAL else "zh-Hans"
+    words = json.loads(Path(__file__).with_name("words.json").read_text(encoding="utf-8"))
+    text = next((texts[text] for name, texts in words.items() if name in (code, f"{code}-BR")), text)
     ctypes.windll.user32.MessageBoxW(None, text, "Song Toolbox", 0x40)
 
 

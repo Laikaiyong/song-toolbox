@@ -13,7 +13,7 @@ Write-Output "Web page"
 Push-Location "$root/web"; pnpm install --frozen-lockfile --silent; pnpm build; Pop-Location
 Copy-Item -Recurse "$root/web/dist" "$app/app/web/dist"
 Copy-Item -Recurse "$root/engine/song_toolbox" "$app/app/engine/song_toolbox"
-Copy-Item "$PSScriptRoot/launcher.pyw" "$app/app/"
+Copy-Item "$PSScriptRoot/launcher.pyw", "$PSScriptRoot/words.json" "$app/app/"
 Copy-Item "$PSScriptRoot/icon.ico" $app
 
 Write-Output "Python and libraries"

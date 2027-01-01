@@ -33,40 +33,18 @@
 <h2 data-t>Waiting to sing</h2>
 <ol id="queue"></ol>
 <script>
-  const CHINESE = {
-    "Unknown artist": ["未知歌手", "未知歌手"],
-    "Pick a song": ["选一首歌", "選一首歌"],
-    "Your name": ["你的名字", "你的名字"],
-    "Find a song": ["查找歌曲", "查詢歌曲"],
-    "Not in the list?": ["清单里没有？", "清單裡沒有？"],
-    "Paste a YouTube, Vimeo or SoundCloud link": ["粘贴 YouTube、Vimeo 或 SoundCloud 链接", "貼上 YouTube、Vimeo 或 SoundCloud 連結"],
-    "Sing this link": ["唱这个链接", "唱這個連結"],
-    "Find karaoke on YouTube": ["在 YouTube 上查找卡拉OK", "在 YouTube 上查詢卡拉OK"],
-    "Waiting to sing": ["等待演唱", "等待演唱"],
-    "The computer is not answering. Check that you are on the same Wi-Fi.": ["电脑没有回应。请检查是否连接了同一个 Wi-Fi。", "電腦沒有回應。請檢查是否連線了同一個 Wi-Fi。"],
-    "This link has expired. Scan the code again.": ["这个链接已过期。请重新扫码。", "這個連結已過期。請重新掃碼。"],
-    "Sing": ["唱", "唱"],
-    "No song matches.": ["没有匹配的歌曲。", "沒有匹配的歌曲。"],
-    "No karaoke songs yet.": ["还没有可唱的歌。", "還沒有可唱的歌。"],
-    "Write your name first.": ["请先写下你的名字。", "請先寫下你的名字。"],
-    "Added to the queue:": ["已加入点歌列表：", "已加入點歌列表："],
-    "Your song": ["你的歌", "你的歌"],
-    "Someone": ["某人", "某人"],
-    "Nobody yet. Go first.": ["还没有人。你先来吧。", "還沒有人。你先來吧。"],
-    "The queue is full. Sing a few songs first.": ["点歌列表满了。先唱几首吧。", "點歌列表滿了。先唱幾首吧。"],
-    "That YouTube link does not point to one video.": ["那个 YouTube 链接没有指向某一个视频。", "那個 YouTube 連結沒有指向某一個影片。"],
-    "That Vimeo link does not point to one video.": ["那个 Vimeo 链接没有指向某一个视频。", "那個 Vimeo 連結沒有指向某一個影片。"],
-    "That SoundCloud link does not point to one track.": ["那个 SoundCloud 链接没有指向某一首曲目。", "那個 SoundCloud 連結沒有指向某一首曲目。"],
-    "Open that short SoundCloud link first, then copy the full address.": ["请先打开那个 SoundCloud 短链接，再复制完整地址。", "請先開啟那個 SoundCloud 短連結，再複製完整地址。"],
-    "Paste a link from YouTube, Vimeo or SoundCloud.": ["请粘贴 YouTube、Vimeo 或 SoundCloud 的链接。", "請貼上 YouTube、Vimeo 或 SoundCloud 的連結。"],
-    "That link was not found. It may be private or removed.": ["没有找到那个链接。它可能是私密的或已被删除。", "沒有找到那個連結。它可能是私密的或已被刪除。"],
-    "That service did not answer. Try again.": ["那个服务没有回应。请重试。", "那個服務沒有回應。請重試。"],
-    "That song has no karaoke version yet.": ["这首歌还没有伴奏。", "這首歌還沒有伴奏。"]
-  };
-  const place = navigator.languages.map((tag) => new Intl.Locale(tag).maximize()).find((l) => ["en", "zh", "yue"].includes(l.language));
-  const traditional = place?.script === "Hant";
-  const t = (text) => (place && place.language !== "en" && CHINESE[text]?.[traditional ? 1 : 0]) || text;
-  if (place && place.language !== "en") document.documentElement.lang = traditional ? "zh-Hant" : "zh-Hans";
+  const WORDS = /*words*/{};
+  function pick() {
+    for (const tag of navigator.languages) {
+      const { language, script } = new Intl.Locale(tag).maximize();
+      if (language === "en") return "en";
+      const code = ["zh", "yue"].includes(language) ? (script === "Hant" ? "zh-Hant" : "zh-Hans") : Object.keys(WORDS).find((c) => c.split("-")[0] === language);
+      if (code) return code;
+    }
+    return "en";
+  }
+  const language = document.documentElement.lang = pick();
+  const t = (text) => WORDS[language]?.[text] ?? text;
   document.title = t(document.title);
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.textContent); });
   const at = (id) => document.getElementById(id);

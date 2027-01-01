@@ -1712,7 +1712,7 @@ wheels = [
 
 [[package]]
 name = "song-toolbox"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "." }
 dependencies = [
     { name = "audio-separator", extra = ["cpu"] },

@@ -1,12 +1,12 @@
 import { audioContext } from "./deck";
-import { type Effects, VoiceEffects } from "./effects";
+import { type Effects, Room } from "./effects";
 import { pitchOf } from "./pitch";
 import { microphone } from "./recorder";
 
 /** The live microphone, for the pitch guide and for singers who want to hear themselves. Nothing is kept. */
 export class Mic {
   private samples: Float32Array<ArrayBuffer>;
-  private monitor: VoiceEffects | null = null;
+  private monitor: Room | null = null;
 
   private constructor(private stream: MediaStream, private source: MediaStreamAudioSourceNode, private ear: AnalyserNode) {
     this.samples = new Float32Array(ear.fftSize);
@@ -30,7 +30,7 @@ export class Mic {
   /** Plays the voice. It does not go through the volume of the song. */
   async play(volume: number, effects: Effects) {
     if (!this.monitor) {
-      const made = await VoiceEffects.make(audioContext().destination);
+      const made = await Room.make(audioContext().destination);
       if (this.monitor || !this.stream.active) return made.dispose();
       this.monitor = made;
       this.source.connect(made.input);

@@ -7,6 +7,7 @@ AppPublisherURL=https://songtoolbox.vandycklai.com
 DefaultDirName={localappdata}\Programs\Song Toolbox
 DisableProgramGroupPage=yes
 DisableDirPage=yes
+ShowLanguageDialog=auto
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -21,6 +22,15 @@ LicenseFile=..\..\LICENSE
 WizardStyle=modern
 OutputDir=..\..\build\windows
 OutputBaseFilename=Song-Toolbox-{#Version}-windows-setup
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"

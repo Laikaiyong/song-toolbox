@@ -14,6 +14,8 @@ export function VideoDialog({ song, take, onClose }: { song: Song; take?: Take; 
   const [latin, setLatin] = useState(false);
   const [semitones, setSemitones] = useState(0);
   const [vocals, setVocals] = useState(0);
+  const [reverb, setReverb] = useState(0);
+  const [echo, setEcho] = useState(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => { api.latin(song.id).then((found) => setKind(found?.kind ?? null), () => {}); }, [song.id]);
@@ -22,7 +24,7 @@ export function VideoDialog({ song, take, onClose }: { song: Song; take?: Take; 
     setBusy(true);
     setNote(t("Drawing the video. This can take a minute or two."));
     const look = { shape, latin: latin && kind !== null };
-    (take ? api.recordingVideo(take, look) : api.songVideo(song, { ...look, semitones, vocals }))
+    (take ? api.recordingVideo(take, look) : api.songVideo(song, { ...look, semitones, vocals, reverb, echo }))
       .then(() => setNote(t("Saved to your downloads.")), (e: Error) => setNote(e.message))
       .finally(() => setBusy(false));
   };
@@ -39,6 +41,8 @@ export function VideoDialog({ song, take, onClose }: { song: Song; take?: Take; 
           <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
             <Slider label={t("Key")} min={-7} max={7} step={1} value={semitones} show={[song.analysis && keyName(song.analysis, semitones), semitones !== 0 && signed(semitones)].filter(Boolean).join(" ")} onChange={setSemitones} />
             <Slider label={t("Original singer")} min={0} max={1} step={0.05} value={vocals} show={vocals ? `${Math.round(vocals * 100)}%` : t("off")} onChange={setVocals} />
+            <Slider label={t("Reverb")} min={0} max={1} step={0.05} value={reverb} show={reverb ? `${Math.round(reverb * 100)}%` : t("off")} onChange={setReverb} />
+            <Slider label={t("Echo")} min={0} max={1} step={0.05} value={echo} show={echo ? `${Math.round(echo * 100)}%` : t("off")} onChange={setEcho} />
           </div>
         )}
         {kind && <label className="flex items-center gap-3"><input type="checkbox" className="h-4 w-4 accent-text" checked={latin} onChange={(e) => setLatin(e.target.checked)} />{t("Also show {0}", LATIN_NAMES[kind])}</label>}

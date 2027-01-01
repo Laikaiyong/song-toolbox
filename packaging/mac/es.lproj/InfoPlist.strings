@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox graba lo que cantas y encuentra tu rango de voz. El sonido se queda en este Mac.";
+NSLocalNetworkUsageDescription = "Song Toolbox usa tu Wi-Fi para que tus invitados pidan canciones desde el teléfono y para conectarse a tu propio servidor de música.";
+NSAppleMusicUsageDescription = "Song Toolbox lee tu carpeta de música para que las canciones que compras o copias de un CD aparezcan aquí. No cambia nada en ella.";
+NSDocumentsFolderUsageDescription = "Song Toolbox lee la carpeta de música que elegiste.";
+NSDownloadsFolderUsageDescription = "Song Toolbox lee la carpeta de música que elegiste.";
+NSDesktopFolderUsageDescription = "Song Toolbox lee la carpeta de música que elegiste.";
+NSRemovableVolumesUsageDescription = "Song Toolbox lee la carpeta de música que elegiste y tus CD de audio.";
+NSNetworkVolumesUsageDescription = "Song Toolbox lee la carpeta de música que elegiste.";

@@ -1,6 +1,6 @@
-"""Reverb and echo for a singer's voice.
+"""Reverb and echo for a singer's voice or a whole song.
 
-Each one is a short sound that the voice is multiplied with. The app plays the same two sounds
+Each one is a short sound that the music is multiplied with. The app plays the same two sounds
 through the browser, so a saved file matches what the user heard.
 """
 
@@ -15,6 +15,9 @@ REVERB_SECONDS = 1.9
 ECHO_GAP = 0.27
 ECHO_FADE = 0.45
 ECHOES = 5
+# How much louder a tail is than its source. The reverb only rings from 250 to 5000 Hz, where songs are loudest.
+REVERB_POWER = 4.7
+ECHO_POWER = 2
 
 
 @functools.cache
@@ -50,7 +53,12 @@ def add(voice: np.ndarray, **amounts: float) -> np.ndarray:
     for name, amount in amounts.items():
         if amount:
             out = out + oaconvolve(voice, SHAPES[name](), axes=1)[:, : voice.shape[1]].astype(np.float32) * amount
-    return out
+    return out * level(**amounts)
+
+
+def level(reverb: float = 0, echo: float = 0) -> float:
+    """Tails add loudness, and a loud song would crackle. This keeps it as loud as before. `effects.ts` has the same sum."""
+    return (1 + REVERB_POWER * reverb**2 + ECHO_POWER * echo**2) ** -0.5
 
 
 def as_wav(name: str) -> bytes:

@@ -127,6 +127,8 @@ class SongVideoIn(VideoIn):
     semitones: float = Field(0, ge=-12, le=12)
     rate: float = Field(1, ge=0.5, le=2)
     vocals: float = Field(0, ge=0, le=1.5)
+    reverb: float = Field(0, ge=0, le=1)
+    echo: float = Field(0, ge=0, le=1)
 
 
 class FolderIn(BaseModel):
@@ -538,7 +540,7 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     def song_video(song_id: str, body: SongVideoIn):
         song = library.get(song_id)
         current(song_id)
-        track = render.Track(id=song_id, semitones=body.semitones, rate=body.rate, vocals=body.vocals)
+        track = render.Track(id=song_id, semitones=body.semitones, rate=body.rate, vocals=body.vocals, reverb=body.reverb, echo=body.echo)
         sound = render.render_track(track, library.audio(song_id, "vocals"), library.audio(song_id, "backing"))
         return save_video(render.mix([sound]), song, "", 0, body.rate, body)
 

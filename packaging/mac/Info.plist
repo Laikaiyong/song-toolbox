@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>zh-Hant</string></array>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>de</string><string>es</string><string>fr</string><string>id</string><string>ja</string><string>ko</string><string>ms</string><string>pt-BR</string><string>th</string><string>vi</string><string>zh-Hans</string><string>zh-Hant</string></array>
   <key>CFBundleName</key><string>Song Toolbox</string>
   <key>CFBundleIdentifier</key><string>app.songtoolbox.desktop</string>
   <key>CFBundleExecutable</key><string>Song Toolbox</string>

@@ -1,4 +1,4 @@
-import { fromEngine, t } from "./i18n";
+import { fromEngine, language, t } from "./i18n";
 export type Analysis = {
   key: number;
   mode: "major" | "minor";
@@ -73,6 +73,8 @@ export type MixTrack = {
   offset: number;
   vocals: number;
   backing: number;
+  reverb: number;
+  echo: number;
 };
 
 async function request(method: string, path: string, body?: unknown): Promise<Response> {
@@ -122,7 +124,7 @@ export const api = {
   melody: (id: string) => json<[number, number, number][]>("GET", `/songs/${id}/melody`),
   languages: () => json<string[]>("GET", "/languages"),
   listenAgain: (id: string, language: string) => json<Song>("POST", `/songs/${id}/listen`, { language }),
-  songVideo: (song: Song, look: VideoLook & { semitones: number; vocals: number }) => download(`/songs/${song.id}/video`, look, `${song.title}.mp4`),
+  songVideo: (song: Song, look: VideoLook & { semitones: number; vocals: number; reverb: number; echo: number }) => download(`/songs/${song.id}/video`, look, `${song.title}.mp4`),
   recordingVideo: (take: Take, look: VideoLook) => download(`/recordings/${take.id}/video`, look, `${take.title}${take.singer && ` by ${take.singer}`}.mp4`),
   newVersion: () => json<{ version: string; newer: { version: string; url: string } | null }>("GET", "/update"),
   editLyrics: (id: string, line: number, edit: { text?: string; shift?: number; all_lines?: boolean }) =>
@@ -192,7 +194,7 @@ export const api = {
     download(`/recordings/${take.id}/export`, { format }, `${take.title}${take.singer && ` by ${take.singer}`}.${format}`),
 };
 
-const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", language === "de" ? "H" : "B"];
 export const noteName = (midi: number) => `${NOTES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
 export const keyName = (a: Analysis, shift = 0) => t(a.mode === "major" ? "{0} major" : "{0} minor", NOTES[(((a.key + shift) % 12) + 12) % 12]);
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

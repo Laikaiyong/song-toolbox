@@ -23,6 +23,7 @@ from .library import Library
 from .singers import Pick, SingerQueue
 
 PAGE = Path(__file__).with_name("party.html")
+WORDS = Path(__file__).with_name("party_words.json")
 
 
 class RequestIn(Pick):
@@ -39,7 +40,7 @@ def create_party_app(library: Library, queue: SingerQueue, code: str) -> FastAPI
     @app.get("/{given}")
     def page(given: str):
         check(given)
-        return HTMLResponse(PAGE.read_text(encoding="utf-8"))
+        return HTMLResponse(PAGE.read_text(encoding="utf-8").replace("/*words*/{}", WORDS.read_text(encoding="utf-8")))
 
     @app.get("/{given}/songs")
     def songs(given: str):

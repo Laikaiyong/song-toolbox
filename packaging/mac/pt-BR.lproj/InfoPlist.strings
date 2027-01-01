@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "O Song Toolbox grava o que você canta e descobre a extensão da sua voz. O som fica neste Mac.";
+NSLocalNetworkUsageDescription = "O Song Toolbox usa seu Wi-Fi para os convidados pedirem músicas pelo celular e para acessar seu próprio servidor de música.";
+NSAppleMusicUsageDescription = "O Song Toolbox lê sua pasta de música para que as músicas que você compra ou copia de um CD apareçam aqui. Ele não muda nada nela.";
+NSDocumentsFolderUsageDescription = "O Song Toolbox lê a pasta de música que você escolheu.";
+NSDownloadsFolderUsageDescription = "O Song Toolbox lê a pasta de música que você escolheu.";
+NSDesktopFolderUsageDescription = "O Song Toolbox lê a pasta de música que você escolheu.";
+NSRemovableVolumesUsageDescription = "O Song Toolbox lê a pasta de música que você escolheu e seus CDs de áudio.";
+NSNetworkVolumesUsageDescription = "O Song Toolbox lê a pasta de música que você escolheu.";

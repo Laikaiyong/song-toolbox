@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox nimmt deinen Gesang auf und ermittelt deinen Stimmumfang. Der Ton bleibt auf diesem Mac.";
+NSLocalNetworkUsageDescription = "Song Toolbox nutzt dein Wi-Fi, damit Gäste sich Songs vom Handy aus wünschen können, und um deinen eigenen Musikserver zu erreichen.";
+NSAppleMusicUsageDescription = "Song Toolbox liest deinen Musikordner, damit Songs, die du kaufst oder von einer CD kopierst, hier erscheinen. Darin wird nichts verändert.";
+NSDocumentsFolderUsageDescription = "Song Toolbox liest den Musikordner, den du ausgewählt hast.";
+NSDownloadsFolderUsageDescription = "Song Toolbox liest den Musikordner, den du ausgewählt hast.";
+NSDesktopFolderUsageDescription = "Song Toolbox liest den Musikordner, den du ausgewählt hast.";
+NSRemovableVolumesUsageDescription = "Song Toolbox liest den Musikordner, den du ausgewählt hast, und deine Audio-CDs.";
+NSNetworkVolumesUsageDescription = "Song Toolbox liest den Musikordner, den du ausgewählt hast.";

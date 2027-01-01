@@ -34,7 +34,7 @@ git push origin main:windows          # runs .github/workflows/windows.yml, abou
 gh run download <run id> -D build/windows
 ```
 
-Every text a user reads goes through `t()`. Its English is the key, so a text missing from `web/src/i18n/zh-Hans.json` does not compile. `zh-Hant.json` came from it with OpenCC `s2twp`. The engine writes English only, and `fromEngine` translates it in the page. The phone page and the Mac menus hold their own few words.
+Every text a user reads goes through `t()`. Its English is the key, so a text missing from `web/src/i18n/zh-Hans.json` does not compile. `zh-Hant.json` came from it with OpenCC `s2twp`. The engine writes English only, and `fromEngine` translates it in the page. `packaging/words.py` copies what the phone page, the Mac app and the Windows launcher need, and a test stops if those copies are old. To add a language: a file in `web/src/i18n`, its line in `web/src/lib/i18n.ts` and `CFBundleLocalizations`, then run that script.
 
 The app itself has no deploy. It runs on the user's computer. To release: raise the version in `engine/pyproject.toml`, `engine/song_toolbox/__init__.py` and `web/package.json`, build, run `check.sh`, then `gh release create v<version>` with the DMG. Then change the version and size in `site/index.html`, where the download link names the file, and publish the page.
 
@@ -61,6 +61,7 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 
 ## Learned
 
+- Reverb and echo make a song louder, and peaks then crackle. `effects.level` turns the whole sound down to match, and `effects.ts` has the same sum.
 - Pitch is scored with octaves folded, one semitone off allowed, in slots of 0.1 s. The original singer's own voice scored 100, and the same voice 3 semitones off scored 33.
 - pykakasi reads 君 as "kun" and 愛してる as "itoshiteru". `latin.py` uses MeCab with IPADIC instead.
 - A page in WKWebView only sees the languages listed in `CFBundleLocalizations`.

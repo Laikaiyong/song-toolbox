@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox อัดเสียงร้องและหาช่วงเสียงของคุณ เสียงจะอยู่บน Mac เครื่องนี้เท่านั้น";
+NSLocalNetworkUsageDescription = "Song Toolbox ใช้ Wi-Fi ของคุณเพื่อให้แขกขอเพลงจากโทรศัพท์ได้ และเพื่อเชื่อมต่อกับเซิร์ฟเวอร์เพลงของคุณเอง";
+NSAppleMusicUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงของคุณ เพื่อให้เพลงที่คุณซื้อหรือคัดลอกจาก CD ขึ้นที่นี่ โดยไม่เปลี่ยนแปลงอะไรในโฟลเดอร์";
+NSDocumentsFolderUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงที่คุณเลือก";
+NSDownloadsFolderUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงที่คุณเลือก";
+NSDesktopFolderUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงที่คุณเลือก";
+NSRemovableVolumesUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงที่คุณเลือกและแผ่น CD เพลงของคุณ";
+NSNetworkVolumesUsageDescription = "Song Toolbox อ่านโฟลเดอร์เพลงที่คุณเลือก";

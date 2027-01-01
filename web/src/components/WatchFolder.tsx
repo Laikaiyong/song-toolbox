@@ -23,7 +23,7 @@ export function WatchFolder() {
         <p className="mb-3 text-soft">{t("Choose it once. Songs you buy or copy from a CD then appear here by themselves.")}</p>
         {folder.picker ? (
           <div className="flex flex-wrap gap-2">
-            {folder.suggestion && <Button variant="secondary" disabled={busy} onClick={() => run(watch(folder.suggestion!))}>{t("Use the Music app’s folder")}</Button>}
+            {folder.suggestion && <Button variant="secondary" className="h-auto! min-h-10 shrink! py-2 whitespace-normal!" disabled={busy} onClick={() => run(watch(folder.suggestion!))}>{t("Use the Music app’s folder")}</Button>}
             <Button variant={folder.suggestion ? "outline" : "secondary"} disabled={busy} onClick={() => run(api.pickFolder().then(({ path }) => (path ? watch(path) : undefined)))}>{busy ? t("Choosing…") : t("Choose a folder")}</Button>
           </div>
         ) : (

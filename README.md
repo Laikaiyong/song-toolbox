@@ -20,13 +20,14 @@ Song Toolbox turns a normal song file into something you can sing, re-key, pract
 | A YouTube video to practise with | Half speed, one part on repeat, your words beside it, and a recording of your voice alone |
 | Your own voice | A recording over the music, with levels and timing you can change afterwards |
 | A microphone | The tune drawn as you sing, your own pitch on it, and a score out of 100. Reverb and echo if you want them |
+| A song that sounds dry | Reverb and echo on the whole song, while you listen and in the files you save |
 | Two or three songs | One mix, matched in key and beat |
 | Playlists on Spotify or Apple Music | The same lists here. Songs you have as files are ready to sing. For the rest it shows where to buy the file, or takes a karaoke video |
 | A folder of music | Every song in it, and new ones by themselves when you buy one or copy a CD |
 | A room full of friends | A singing queue. They scan a code and pick songs on their phones |
 | A finished mix or recording | MP3, M4A, FLAC, WAV or OGG, or a karaoke video with the words lighting up |
 
-It is also an ordinary music player, with playlists, favourites, shuffle and an up-next list. The app speaks English, 简体中文 and 繁體中文.
+It is also an ordinary music player, with playlists, favourites, shuffle and an up-next list. The app speaks English, Deutsch, Español, Français, Bahasa Indonesia, Bahasa Melayu, Português, Tiếng Việt, ไทย, 日本語, 한국어, 简体中文 and 繁體中文. It can write down lyrics in 100 languages.
 
 ![Your songs, and what you can do with them](docs/songs.png)
 
@@ -91,7 +92,7 @@ These help just as much:
 
 - Star this repository, so others can find it
 - [Report a problem](https://github.com/Laikaiyong/song-toolbox/issues), or tell us which song came out badly
-- Fix something, or translate it. The app's words are in `web/src/i18n`, and each English text is the key
+- Fix something, or correct a translation. They were made by a computer and no native speaker has read them yet, so please tell us what sounds wrong. The app's words are in `web/src/i18n`, and each English text is the key
 
 ## Tested
 

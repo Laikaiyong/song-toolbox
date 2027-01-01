@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Song } from "./api";
 import { audioContext, Deck, type Loop, speakers } from "./deck";
+import type { Effects } from "./effects";
 import { claim, release, type Sound } from "./sound";
 
 export type PlayerState = {
@@ -15,6 +16,9 @@ export type PlayerState = {
   semitones: number;
   rate: number;
   vocals: number;
+  /** On the whole song. They stay for the next one. */
+  reverb: number;
+  echo: number;
   loop: Loop;
   error: string | null;
   /** The song reached its end, and nothing has been started since. */
@@ -31,7 +35,7 @@ const start = {
 
 class Player {
   state: PlayerState = {
-    ...start, queue: [], shuffled: false, repeat: "off", volume: savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 1,
+    ...start, queue: [], reverb: 0, echo: 0, shuffled: false, repeat: "off", volume: savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 1,
   };
   private inOrder: Song[] = [];
   private deck: Deck | null = null;
@@ -85,7 +89,7 @@ class Player {
       const deck = await Deck.load(song);
       if (request !== this.request) return deck.dispose();
       this.deck = deck;
-      deck.levels(vocals, 1);
+      deck.levels(vocals, 1, this.state);
       this.set({ phase: "paused" });
       if (this.startWhenLoaded) this.toggle();
       void this.useKaraoke();
@@ -118,7 +122,7 @@ class Player {
     const time = this.now;
     const before = this.deck;
     this.deck = deck;
-    deck.levels(this.state.vocals, 1);
+    deck.levels(this.state.vocals, 1, this.state);
     this.set({ song });
     if (this.state.phase === "playing") this.run(time);
     before.dispose();
@@ -188,8 +192,13 @@ class Player {
   }
 
   setVocals(vocals: number) {
-    this.deck?.levels(vocals, 1);
+    this.deck?.levels(vocals, 1, this.state);
     this.set({ vocals });
+  }
+
+  setEffects(change: Partial<Effects>) {
+    this.set(change);
+    this.deck?.levels(this.state.vocals, 1, this.state);
   }
 
   setLoop(loop: Loop) {

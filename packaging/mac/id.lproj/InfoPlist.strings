@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox merekam nyanyianmu dan mencari jangkauan suaramu. Suaranya tetap di Mac ini.";
+NSLocalNetworkUsageDescription = "Song Toolbox memakai Wi-Fi agar tamu bisa meminta lagu dari ponselnya, dan untuk terhubung ke server musikmu sendiri.";
+NSAppleMusicUsageDescription = "Song Toolbox membaca folder musikmu, agar lagu yang kamu beli atau salin dari CD muncul di sini. Tidak ada isinya yang diubah.";
+NSDocumentsFolderUsageDescription = "Song Toolbox membaca folder musik yang kamu pilih.";
+NSDownloadsFolderUsageDescription = "Song Toolbox membaca folder musik yang kamu pilih.";
+NSDesktopFolderUsageDescription = "Song Toolbox membaca folder musik yang kamu pilih.";
+NSRemovableVolumesUsageDescription = "Song Toolbox membaca folder musik yang kamu pilih, dan CD audio milikmu.";
+NSNetworkVolumesUsageDescription = "Song Toolbox membaca folder musik yang kamu pilih.";

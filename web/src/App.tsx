@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { Search as SearchIcon } from "lucide-react";
+import { Plus, Search as SearchIcon } from "lucide-react";
 import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -249,7 +249,7 @@ function TopBar({ route, onAdd }: { route: Route; onAdd: () => void }) {
           onChange={(e) => { setText(e.target.value); go(searchPath(e.target.value), route.page === "search"); }}
         />
       </form>
-      <Button variant="secondary" onClick={onAdd}>{t("Add music")}</Button>
+      <Button variant="secondary" aria-label={t("Add music")} onClick={onAdd}><Plus size={18} className="sm:hidden" /><span className="max-sm:hidden">{t("Add music")}</span></Button>
     </header>
   );
 }

@@ -76,10 +76,10 @@ export function Stage({ song, singer, onClose }: Props) {
   };
   return (
     <section aria-label={t("Big player")} className="stage fixed inset-0 z-40 flex flex-col bg-page">
-      <header className="flex items-center gap-3 px-3 py-2.5 sm:px-6">
+      <header className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 px-3 py-2.5 sm:px-6">
         <Button size="icon" aria-label={t("Make the player small")} title={t("Make the player small")} disabled={busy && take.state !== "unsaved"} onClick={close}><ChevronDown /></Button>
         <Cover song={song} className="w-11" />
-        <h1 className="min-w-0 flex-1 leading-tight"><span className="block truncate text-lg font-bold">{song.title}</span> <span className="block truncate text-soft">{singer ? t("sung by {0}", singer) : song.artist}</span></h1>
+        <h1 className="min-w-0 flex-1 leading-tight max-sm:basis-1/2"><span className="block truncate text-lg font-bold">{song.title}</span> <span className="block truncate text-soft">{singer ? t("sung by {0}", singer) : song.artist}</span></h1>
         {next && <Button className="max-sm:hidden" disabled={busy} onClick={singNext}>{t("Next: {0}", next.singer || next.title)}</Button>}
         {latin.kind && <Button variant="outline" aria-pressed={latin.on} className={latin.on ? "text-accent" : ""} onClick={latin.toggle}>{LATIN_NAMES[latin.kind]}</Button>}
         {ready && <Button variant="outline" aria-expanded={showMic} className={mic.mic ? "text-accent" : ""} onClick={() => setShowMic(!showMic)}>{t("Microphone")}</Button>}
@@ -108,7 +108,7 @@ export function Stage({ song, singer, onClose }: Props) {
         <div className={`min-h-0 flex-1 ${editing ? "max-md:hidden" : ""}`}>
           {(error ?? state.error) && <p role="alert" className="p-6">{error ?? state.error}</p>}
           {atStart && (
-            <div className="flex h-full flex-col justify-center gap-8 px-6 sm:px-14">
+            <div className="flex h-full flex-col justify-center-safe gap-8 overflow-y-auto px-6 py-4 sm:px-14">
               <div>
                 <p className="font-bold text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.05] wrap-anywhere">{song.title}</p>
                 <p className="mt-3 text-xl text-soft">{singer ? t("{0}, it’s your turn", singer) : song.artist}</p>
@@ -135,6 +135,7 @@ export function Stage({ song, singer, onClose }: Props) {
         {editing && lyrics && <LyricsPanel song={song} lyrics={lyrics} onChange={setLyrics} onListening={() => setEditing(false)} />}
       </div>
 
+      <div className="shrink-0 max-sm:max-h-[55vh] max-sm:overflow-y-auto">
       {showMic && <MicPanel mic={mic} />}
       <footer className="bg-side px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2 tabular-nums">
@@ -150,6 +151,7 @@ export function Stage({ song, singer, onClose }: Props) {
         </div>
         <Tuning song={song} disabled={busy} className="mt-2 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-3" />
       </footer>
+      </div>
     </section>
   );
 }

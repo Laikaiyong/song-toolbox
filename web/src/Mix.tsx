@@ -9,7 +9,8 @@ import { useApp } from "@/lib/app";
 import { audioContext, Deck } from "@/lib/deck";
 import { claim, release, type Sound } from "@/lib/sound";
 
-const blank = { semitones: 0, rate: 1, offset: 0, vocals: 1, backing: 1 };
+const LEVELS = ["vocals", "backing", "reverb", "echo"];
+const blank = { semitones: 0, rate: 1, offset: 0, vocals: 1, backing: 1, reverb: 0, echo: 0 };
 
 export function Mix() {
   const { songs: all } = useApp();
@@ -62,7 +63,7 @@ export function Mix() {
       const deck = decks.current.get(track.id)!;
       const wait = Math.max(track.offset - from, 0);
       const input = Math.max(from - track.offset, 0) * track.rate;
-      deck.levels(track.vocals, track.backing);
+      deck.levels(track.vocals, track.backing, track);
       if (input < deck.duration) deck.play(input, track.rate, track.semitones, null, when + wait);
     }
     setTime(from);
@@ -79,7 +80,7 @@ export function Mix() {
     const next = tracks.map((track) => (track.id === id ? { ...track, ...update } : track));
     setTracks(next);
     const changed = next.find((track) => track.id === id)!;
-    if ("vocals" in update || "backing" in update) decks.current.get(id)!.levels(changed.vocals, changed.backing);
+    if (LEVELS.some((level) => level in update)) decks.current.get(id)!.levels(changed.vocals, changed.backing, changed);
     else if (playing) { stop(); play(time, next); }
   };
 
@@ -116,6 +117,8 @@ export function Mix() {
             <div className="mt-1 grid grid-cols-2 gap-x-8 gap-y-2 @3xl:grid-cols-5">
               <Slider label={t("Voice")} min={0} max={1.5} step={0.05} value={track.vocals} show={`${Math.round(track.vocals * 100)}%`} onChange={(vocals) => change(track.id, { vocals })} />
               <Slider label={t("Music")} min={0} max={1.5} step={0.05} value={track.backing} show={`${Math.round(track.backing * 100)}%`} onChange={(backing) => change(track.id, { backing })} />
+              <Slider label={t("Reverb")} min={0} max={1} step={0.05} value={track.reverb} show={track.reverb ? `${Math.round(track.reverb * 100)}%` : t("off")} onChange={(reverb) => change(track.id, { reverb })} />
+              <Slider label={t("Echo")} min={0} max={1} step={0.05} value={track.echo} show={track.echo ? `${Math.round(track.echo * 100)}%` : t("off")} onChange={(echo) => change(track.id, { echo })} />
               <Slider label={t("Key")} min={-7} max={7} step={1} value={track.semitones} show={`${s.analysis ? keyName(s.analysis, track.semitones) : ""} ${signed(track.semitones)}`} onChange={(semitones) => change(track.id, { semitones })} />
               <Slider label={t("Speed")} min={0.5} max={1.5} step={0.005} value={track.rate} show={`${(track.rate * 100).toFixed(1)}%`} onChange={(rate) => change(track.id, { rate })} />
               <label className="block text-sm">
@@ -155,7 +158,7 @@ export function Mix() {
             </label>
             <Button type="submit" variant="secondary" disabled={busy}>{busy ? t("Working…") : t("Save as a file")}</Button>
           </form>
-          <p className="mt-2 text-sm text-soft">{t("To change one song’s key, speed or file type, mix it on its own. Posting a mix of someone else’s music needs their permission.")}</p>
+          <p className="mt-2 text-sm text-soft">{t("To save one song with another key, speed, reverb or file type, mix it on its own. Posting a mix of someone else’s music needs their permission.")}</p>
         </>
       )}
     </>

@@ -1,19 +1,32 @@
-import traditional from "../i18n/zh-Hant.json";
-import simplified from "../i18n/zh-Hans.json";
+import de from "../i18n/de.json";
+import es from "../i18n/es.json";
+import fr from "../i18n/fr.json";
+import id from "../i18n/id.json";
+import ja from "../i18n/ja.json";
+import ko from "../i18n/ko.json";
+import ms from "../i18n/ms.json";
+import ptBR from "../i18n/pt-BR.json";
+import th from "../i18n/th.json";
+import vi from "../i18n/vi.json";
+import zhHans from "../i18n/zh-Hans.json";
+import zhHant from "../i18n/zh-Hant.json";
 
 /** The English words are the keys, so a text without a translation does not compile. */
-export type Text = keyof typeof simplified;
-type Words = Record<string, string>;
+export type Text = keyof typeof zhHans;
 
-export const LANGUAGES = { en: "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文" } as const;
+export const LANGUAGES = {
+  en: "English", de: "Deutsch", es: "Español", fr: "Français", id: "Bahasa Indonesia", ms: "Bahasa Melayu", "pt-BR": "Português (Brasil)",
+  vi: "Tiếng Việt", th: "ไทย", ja: "日本語", ko: "한국어", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",
+} as const;
 export type Language = keyof typeof LANGUAGES;
-const WORDS: Record<Language, Words> = { en: {}, "zh-Hans": simplified, "zh-Hant": traditional };
+const WORDS: Record<Exclude<Language, "en">, Record<Text, string>> = { de, es, fr, id, ja, ko, ms, "pt-BR": ptBR, th, vi, "zh-Hans": zhHans, "zh-Hant": zhHant };
 
 function fromSystem(): Language {
   for (const tag of navigator.languages) {
     const place = new Intl.Locale(tag).maximize();
     if (place.language === "zh" || place.language === "yue") return place.script === "Hant" ? "zh-Hant" : "zh-Hans";
-    if (place.language === "en") return "en";
+    const same = (Object.keys(LANGUAGES) as Language[]).find((code) => code.split("-")[0] === place.language);
+    if (same) return same;
   }
   return "en";
 }
@@ -22,7 +35,7 @@ const saved = localStorage.getItem("language");
 export const chosen = saved && saved in LANGUAGES ? (saved as Language) : "";
 export const language: Language = chosen || fromSystem();
 document.documentElement.lang = language;
-const words = WORDS[language];
+const words: Record<string, string> = language === "en" ? {} : WORDS[language];
 
 /** Texts are read once when the page opens, so a change loads it again. */
 export function setLanguage(next: Language | "") {

@@ -1,5 +1,6 @@
 import SignalsmithStretch, { type StretchNode } from "signalsmith-stretch";
 import type { Song } from "./api";
+import { DRY, type Effects, Room } from "./effects";
 
 let shared: AudioContext | null = null;
 export const audioContext = () => (shared ??= new AudioContext({ sampleRate: 44100 }));
@@ -35,6 +36,7 @@ export class Deck {
     private node: StretchNode,
     private voice: GainNode,
     private music: GainNode,
+    private room: Room,
     readonly duration: number,
     /** False when only the original recording was there to load. */
     readonly split: boolean,
@@ -43,7 +45,8 @@ export class Deck {
   static async load(song: Song): Promise<Deck> {
     const context = audioContext();
     const split = song.status === "ready";
-    const [music, voice] = await Promise.all([
+    const [room, music, voice] = await Promise.all([
+      Room.make(speakers()),
       decode(song.id, split ? "backing" : "original"),
       split ? decode(song.id, "vocals") : null,
     ]);
@@ -71,9 +74,9 @@ export class Deck {
       const merger = context.createChannelMerger(2);
       splitter.connect(merger, pair * 2, 0);
       splitter.connect(merger, pair * 2 + 1, 1);
-      merger.connect(gain).connect(speakers());
+      merger.connect(gain).connect(room.input);
     });
-    return new Deck(node, gains[1], gains[0], length / context.sampleRate, split);
+    return new Deck(node, gains[1], gains[0], room, length / context.sampleRate, split);
   }
 
   /** What the listener hears right now, including the delay of wireless headphones. */
@@ -104,7 +107,8 @@ export class Deck {
     void this.node.schedule({ output: audioContext().currentTime, active: false });
   }
 
-  levels(vocals: number, backing: number) {
+  levels(vocals: number, backing: number, effects: Effects = DRY) {
+    this.room.set(1, effects);
     this.voice.gain.setTargetAtTime(vocals, audioContext().currentTime, 0.02);
     this.music.gain.setTargetAtTime(backing, audioContext().currentTime, 0.02);
   }
@@ -115,5 +119,6 @@ export class Deck {
     this.node.disconnect();
     this.voice.disconnect();
     this.music.disconnect();
+    this.room.dispose();
   }
 }

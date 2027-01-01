@@ -5,9 +5,9 @@ import { Slider } from "@/components/ui/slider";
 import { api, keyName, signed, type Song } from "@/lib/api";
 import { player, usePlayer } from "@/lib/player";
 
-/** Key, speed and the original singer. The same three everywhere a song plays. */
+/** Key, speed, the original singer and effects. The same everywhere a song plays. */
 export function Tuning({ song, disabled, className = "space-y-3" }: { song: Song; disabled?: boolean; className?: string }) {
-  const { semitones, rate, vocals } = usePlayer();
+  const { semitones, rate, vocals, reverb, echo } = usePlayer();
   const [fit, setFit] = useState<number | null>(null);
   useEffect(() => {
     api.fit(song.id).then((f) => setFit(f.semitones), () => setFit(null));
@@ -26,6 +26,8 @@ export function Tuning({ song, disabled, className = "space-y-3" }: { song: Song
       {song.status === "ready" && (
         <Slider label={t("Original singer")} min={0} max={1} step={0.05} value={vocals} show={vocals ? `${Math.round(vocals * 100)}%` : t("off")} onChange={(v) => player.setVocals(v)} />
       )}
+      <Slider label={t("Reverb on the song")} min={0} max={1} step={0.05} value={reverb} show={reverb ? `${Math.round(reverb * 100)}%` : t("off")} onChange={(to) => player.setEffects({ reverb: to })} />
+      <Slider label={t("Echo on the song")} min={0} max={1} step={0.05} value={echo} show={echo ? `${Math.round(echo * 100)}%` : t("off")} onChange={(to) => player.setEffects({ echo: to })} />
     </div>
   );
 }

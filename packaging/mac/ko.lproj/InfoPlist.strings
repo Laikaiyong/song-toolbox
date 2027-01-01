@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox가 내 노래를 녹음하고 음역대를 찾는 데 사용해요. 소리는 이 Mac에만 저장돼요.";
+NSLocalNetworkUsageDescription = "손님이 휴대폰으로 노래를 예약하고, 내 음악 서버에 연결할 수 있도록 Song Toolbox가 Wi-Fi를 사용해요.";
+NSAppleMusicUsageDescription = "구입하거나 CD에서 복사한 노래가 여기에 나타나도록 Song Toolbox가 음악 폴더를 읽어요. 폴더 안의 내용은 바꾸지 않아요.";
+NSDocumentsFolderUsageDescription = "Song Toolbox가 내가 선택한 음악 폴더를 읽어요.";
+NSDownloadsFolderUsageDescription = "Song Toolbox가 내가 선택한 음악 폴더를 읽어요.";
+NSDesktopFolderUsageDescription = "Song Toolbox가 내가 선택한 음악 폴더를 읽어요.";
+NSRemovableVolumesUsageDescription = "Song Toolbox가 내가 선택한 음악 폴더와 오디오 CD를 읽어요.";
+NSNetworkVolumesUsageDescription = "Song Toolbox가 내가 선택한 음악 폴더를 읽어요.";

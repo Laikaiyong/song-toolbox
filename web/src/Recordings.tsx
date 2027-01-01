@@ -9,7 +9,7 @@ import { Range, Slider } from "@/components/ui/slider";
 import { api, clock, type Levels, signed, type Song, type Take } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { audioContext, Deck, speakers } from "@/lib/deck";
-import { VoiceEffects } from "@/lib/effects";
+import { Room } from "@/lib/effects";
 import { EMBEDS } from "@/lib/embeds";
 import { claim, release, type Sound } from "@/lib/sound";
 
@@ -65,7 +65,7 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song?: Song; onRemov
   const [filming, setFilming] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const deck = useRef<Deck | null>(null);
-  const voice = useRef<{ buffer: AudioBuffer; effects: VoiceEffects; source: AudioBufferSourceNode | null } | null>(null);
+  const voice = useRef<{ buffer: AudioBuffer; effects: Room; source: AudioBufferSourceNode | null } | null>(null);
   const began = useRef(0);
 
   useEffect(() => {
@@ -74,7 +74,7 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song?: Song; onRemov
     Promise.all([
       song ? Deck.load(song) : null,
       fetch(`/api/recordings/${take.id}/voice`).then((r) => r.arrayBuffer()).then((b) => context.decodeAudioData(b)),
-      VoiceEffects.make(speakers()),
+      Room.make(speakers()),
     ]).then(([d, buffer, effects]) => {
       if (gone) { effects.dispose(); return d?.dispose(); }
       deck.current = d;

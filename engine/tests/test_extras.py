@@ -1,5 +1,6 @@
 """Listening again, effects, the tune, videos and news of a new version."""
 
+import io
 import subprocess
 import tomllib
 from pathlib import Path
@@ -14,7 +15,7 @@ from song_toolbox import lyrics as ly
 from song_toolbox.lyrics import Line, Word
 from song_toolbox.pipeline import LANGUAGES, Engine
 from song_toolbox.render import RATE
-from test_app import client, library, tone  # noqa: F401
+from test_app import add, client, library, tone  # noqa: F401
 from test_party import record, song  # noqa: F401
 
 ROOT = Path(__file__).parents[2]
@@ -72,7 +73,7 @@ def test_effects_ring_after_the_voice_and_leave_it_alone_when_off():
     assert np.array_equal(effects.add(click, reverb=0, echo=0), click)
     wet = effects.add(click, reverb=0, echo=0.5)
     late = 1000 + round(effects.ECHO_GAP * RATE)
-    assert wet.shape == click.shape and wet[0, 1000] == pytest.approx(0.5) and wet[0, late] == pytest.approx(0.25, abs=1e-3)
+    assert wet.shape == click.shape and wet[0, late] == pytest.approx(wet[0, 1000] / 2, abs=1e-3)
     room = effects.add(click, reverb=1, echo=0)
     assert np.abs(room[:, 3000:20000]).max() > 10 * np.abs(click[:, 3000:20000]).max()
 
@@ -149,3 +150,25 @@ def test_a_new_version_is_noticed(client, monkeypatch):  # noqa: F811
 def test_no_news_is_not_an_error(client, monkeypatch, answer):  # noqa: F811
     monkeypatch.setattr(updates.httpx, "get", httpx.Client(transport=httpx.MockTransport(lambda _: answer)).get)
     assert client.get("/api/update").json()["newer"] is None
+
+
+def test_a_whole_song_can_be_saved_with_reverb(client, tmp_path):  # noqa: F811
+    song = add(client, tone(tmp_path / "a.wav")).json()["id"]
+
+    def saved(**effects):
+        body = {"tracks": [{"id": song, **effects}], "format": "wav", "title": "x"}
+        data, _ = sf.read(io.BytesIO(client.post("/api/export", json=body).content))
+        return data
+
+    dry, wet = saved(), saved(reverb=0.5)
+    assert dry.shape == wet.shape
+    assert np.abs(dry - wet).max() > 0.01
+    assert client.post("/api/export", json={"tracks": [{"id": song, "reverb": 2}], "format": "wav", "title": "x"}).status_code == 422
+
+
+def test_reverb_and_echo_do_not_make_a_song_louder():
+    noise = np.random.default_rng(1).standard_normal((2, 4 * RATE))
+    song = np.cumsum(noise, axis=1)
+    song = (song - np.stack([np.convolve(s, np.ones(441) / 441, "same") for s in song])).astype(np.float32)
+    for amounts in ({"reverb": 0.5}, {"reverb": 1}, {"echo": 1}, {"reverb": 1, "echo": 1}):
+        assert np.sqrt((effects.add(song, **amounts) ** 2).mean() / (song**2).mean()) < 1.15, amounts

@@ -23,6 +23,8 @@ class Track(BaseModel):
     offset: float = Field(0, ge=0, le=600)
     vocals: float = Field(1, ge=0, le=1.5)
     backing: float = Field(1, ge=0, le=1.5)
+    reverb: float = Field(0, ge=0, le=1)
+    echo: float = Field(0, ge=0, le=1)
 
 
 def decode(path: Path) -> np.ndarray:
@@ -37,6 +39,8 @@ def decode(path: Path) -> np.ndarray:
 def render_track(track: Track, vocals: Path | None, backing: Path) -> np.ndarray:
     from pedalboard import time_stretch
 
+    from . import effects
+
     audio = decode(backing) * track.backing
     if vocals:
         voice = decode(vocals) * track.vocals
@@ -46,6 +50,7 @@ def render_track(track: Track, vocals: Path | None, backing: Path) -> np.ndarray
         audio = time_stretch(
             audio.astype(np.float32), RATE, stretch_factor=track.rate, pitch_shift_in_semitones=track.semitones
         )
+    audio = effects.add(audio, reverb=track.reverb, echo=track.echo)
     return np.pad(audio, ((0, 0), (round(track.offset * RATE), 0)))
 
 

@@ -1,0 +1,8 @@
+NSMicrophoneUsageDescription = "Song Toolbox thu giọng hát và tìm quãng giọng của bạn. Âm thanh chỉ nằm trên máy Mac này.";
+NSLocalNetworkUsageDescription = "Song Toolbox dùng Wi-Fi của bạn để khách chọn bài từ điện thoại và để kết nối với máy chủ nhạc của bạn.";
+NSAppleMusicUsageDescription = "Song Toolbox đọc thư mục nhạc của bạn để bài hát bạn mua hoặc chép từ CD hiện ở đây. Ứng dụng không thay đổi gì trong đó.";
+NSDocumentsFolderUsageDescription = "Song Toolbox đọc thư mục nhạc bạn đã chọn.";
+NSDownloadsFolderUsageDescription = "Song Toolbox đọc thư mục nhạc bạn đã chọn.";
+NSDesktopFolderUsageDescription = "Song Toolbox đọc thư mục nhạc bạn đã chọn.";
+NSRemovableVolumesUsageDescription = "Song Toolbox đọc thư mục nhạc bạn đã chọn và các đĩa CD nhạc của bạn.";
+NSNetworkVolumesUsageDescription = "Song Toolbox đọc thư mục nhạc bạn đã chọn.";
