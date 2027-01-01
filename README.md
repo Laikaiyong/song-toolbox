@@ -2,7 +2,7 @@
 
 **You already have the songs. This is what you can do on top of them.**
 
-Song Toolbox turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no ads and no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
+Song Toolbox turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
 
 **[Watch the two-minute video, or try it in your browser](https://songtoolbox.vandycklai.com)**
 

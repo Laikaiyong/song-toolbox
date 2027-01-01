@@ -51,6 +51,8 @@ After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` 
 
 The page keeps words to a minimum and looks like a music fantasy: a lake at night where the song is the northern lights and the visitor sings from a boat. It turns to dawn further down. `sky.js` paints the sky, `strings.js` the strings and the notes that rise when the singer is turned down. All of them follow the demo clip's real loudness, kept in `sound.js`, so a new clip needs new letters there. The app itself stays plain.
 
+The page has one AdSense space, between "Bring your music" and the downloads. Keep it away from the Download buttons and the video, or Google may close the account that all of Vandyck's sites share. Auto ads are off for this site in AdSense (Excluded pages) for the same reason. The app has no ads.
+
 ## Stack choice
 
 Python because every usable model for voice separation and transcription is in Python. A local web page because it needs no installer to develop. SQLite instead of the MongoDB default, so anyone can host the lyrics server with one file. Runner-up: Tauri with Rust, as Nightingale uses. Tauri can still wrap this app later.

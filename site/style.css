@@ -83,6 +83,13 @@ h2 { font-size: clamp(2.6rem, 7.4vw, 7rem); text-wrap: balance; }
 dt { font-size: 1.9rem; }
 dd { color: var(--soft); }
 
+.ad { padding: 0 var(--side); text-align: center; }
+.ad p { display: none; margin-bottom: .25rem; font-size: .8rem; color: var(--soft); }
+.ad ins { display: block; }
+.ad:has([data-ad-status="filled"]) { padding-top: clamp(4rem, 12vh, 7rem); }
+.ad:has([data-ad-status="filled"]) p { display: block; }
+.ad [data-ad-status="unfilled"] { display: none; }
+
 .get { padding: clamp(6rem, 18vh, 11rem) var(--side) 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: clamp(2rem, 5vh, 3.25rem); }
 .small, details { margin-top: 1rem; color: #ead8c6; }
