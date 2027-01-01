@@ -24,7 +24,7 @@ Push-Location "$root/engine"; uv export --frozen --no-dev --no-emit-project --qu
 uv pip install --quiet --no-deps --python "$app/python/python.exe" -r "$build/requirements.txt"
 uv pip install --quiet --python "$app/python/python.exe" --target "$build/ffmpeg" --upgrade "imageio-ffmpeg==0.8.2"
 Copy-Item (Get-Item "$build/ffmpeg/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-*.exe").FullName "$app/bin/ffmpeg.exe"
-Set-Content -NoNewline "$app/python/Lib/site-packages/song_toolbox.pth" "../../../app/engine"
+Set-Content -NoNewline -Path "$app/python/Lib/site-packages/song_toolbox.pth" -Value "../../../app/engine"
 
 # PyTorch needs Microsoft's C++ files. Many computers have them, but not all.
 $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
