@@ -1,0 +1,45 @@
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows]
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - name: FFmpeg for the tests
+        run: |
+          uv pip install --quiet --target "$env:RUNNER_TEMP/ff" --python 3.12 --system "imageio-ffmpeg==0.8.2"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/bin" | Out-Null
+          Copy-Item (Get-Item "$env:RUNNER_TEMP/ff/imageio_ffmpeg/binaries/ffmpeg-win*.exe").FullName "$env:RUNNER_TEMP/bin/ffmpeg.exe"
+          "$env:RUNNER_TEMP/bin" >> $env:GITHUB_PATH
+      - name: Engine tests
+        run: uv run --python 3.12 pytest -q
+        working-directory: engine
+      - name: Build
+        run: ./packaging/windows/build.ps1
+      - name: Install
+        run: |
+          $setup = (Get-Item build/windows/Song-Toolbox-*-setup.exe).FullName
+          Start-Process -Wait $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/LOG=$env:RUNNER_TEMP\install.log"
+          Get-ChildItem "$env:LOCALAPPDATA/Programs/Song Toolbox"
+          Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs/Song Toolbox.lnk"
+      - name: Use the installed app
+        run: |
+          ffmpeg -v error -y -i site/public/media/vocals0.mp3 -i site/public/media/backing0.mp3 -filter_complex amix=inputs=2:normalize=0 "$env:RUNNER_TEMP/Crazy Glue.mp3"
+          uv run --no-project --with psutil --python 3.12 python packaging/windows/check.py "$env:RUNNER_TEMP/Crazy Glue.mp3" build/check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: song-toolbox-windows
+          path: |
+            build/windows/*.exe
+            build/check
+          compression-level: 0

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +17,8 @@ export function ServerForm() {
   if (server) {
     return (
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1"><span className="font-medium">Connected as {server.user}</span><span className="block truncate text-sm text-soft">{server.kind}, {server.url}</span></p>
-        <Button size="sm" variant="outline" onClick={() => void attempt(api.disconnectServer(), () => setServer(null))}>Disconnect</Button>
+        <p className="min-w-0 flex-1"><span className="font-medium">{t("Connected as {0}", server.user)}</span><span className="block truncate text-sm text-soft">{server.kind}, {server.url}</span></p>
+        <Button size="sm" variant="outline" onClick={() => void attempt(api.disconnectServer(), () => setServer(null))}>{t("Disconnect")}</Button>
       </div>
     );
   }
@@ -31,14 +32,14 @@ export function ServerForm() {
         .then(setServer, (problem: Error) => setError(problem.message))
         .finally(() => setBusy(false));
     }}>
-      <label className="block">Address<Input name="address" required maxLength={300} inputMode="url" autoComplete="off" placeholder="http://192.168.1.5:4533" className="mt-1" /></label>
+      <label className="block">{t("Address")}<Input name="address" required maxLength={300} inputMode="url" autoComplete="off" placeholder="http://192.168.1.5:4533" className="mt-1" /></label>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block">User name<Input name="user" required maxLength={200} autoComplete="off" className="mt-1" /></label>
-        <label className="block">Password<Input name="password" type="password" maxLength={500} autoComplete="off" className="mt-1" /></label>
+        <label className="block">{t("User name")}<Input name="user" required maxLength={200} autoComplete="off" className="mt-1" /></label>
+        <label className="block">{t("Password")}<Input name="password" type="password" maxLength={500} autoComplete="off" className="mt-1" /></label>
       </div>
       {error && <p role="alert" className="text-bad">{error}</p>}
-      <Button type="submit" variant="primary" disabled={busy}>{busy ? "Connecting…" : "Connect"}</Button>
-      <p className="text-sm text-soft">Your password is used once and not kept.</p>
+      <Button type="submit" variant="primary" disabled={busy}>{busy ? t("Connecting…") : t("Connect")}</Button>
+      <p className="text-sm text-soft">{t("Your password is used once and not kept.")}</p>
     </form>
   );
 }

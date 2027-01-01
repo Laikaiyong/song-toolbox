@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Video } from "@/lib/api";
 import { EMBEDS } from "@/lib/embeds";
@@ -18,8 +19,8 @@ export function LinkCheck({ title, video, onDone }: Props) {
   }, [loaded]);
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4">
-      <iframe ref={frame} title={`${title} on ${service.name}`} src={service.src(new URL(video.url), false)} onLoad={() => { greet(); setLoaded(true); }} allow="encrypted-media" referrerPolicy="strict-origin-when-cross-origin" className="h-52 w-80 bg-black" />
-      <p role="status" className="min-w-0 flex-1 basis-40 text-sm text-soft">Checking that “{title}” may play here…</p>
+      <iframe ref={frame} title={t("{0} on {1}", title, service.name)} src={service.src(new URL(video.url), false)} onLoad={() => { greet(); setLoaded(true); }} allow="encrypted-media" referrerPolicy="strict-origin-when-cross-origin" className="h-52 w-80 bg-black" />
+      <p role="status" className="min-w-0 flex-1 basis-40 text-sm text-soft">{t("Checking that “{0}” may play here…", title)}</p>
     </div>
   );
 }

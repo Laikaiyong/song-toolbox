@@ -12,7 +12,7 @@ import numpy as np
 import soundfile as sf
 from pydantic import BaseModel, Field, model_validator
 
-from . import links, render
+from . import effects, links, render
 from .library import Library, write_json
 
 MAX_SECONDS = 30 * 60
@@ -45,6 +45,17 @@ class Levels(BaseModel):
     backing: float = Field(0.8, ge=0, le=1.5)
     vocals: float = Field(0, ge=0, le=1.5)
     nudge: float = Field(0, ge=-1, le=1)
+    reverb: float = Field(0, ge=0, le=1)
+    echo: float = Field(0, ge=0, le=1)
+
+
+# A dry voice sounds bare next to a finished recording. The user can turn it off for each take.
+FRESH = Levels(reverb=0.2)
+
+
+def _read(path: Path) -> dict:
+    take = json.loads(path.read_text(encoding="utf-8"))
+    return take | {"levels": Levels(**take["levels"]).model_dump()}
 
 
 class Recordings:
@@ -60,10 +71,10 @@ class Recordings:
         return folder
 
     def get(self, take_id: str) -> dict:
-        return json.loads((self.folder(take_id) / "take.json").read_text())
+        return _read(self.folder(take_id) / "take.json")
 
     def all(self) -> list[dict]:
-        takes = [json.loads(p.read_text()) for p in self.dir.glob("*/take.json")]
+        takes = [_read(p) for p in self.dir.glob("*/take.json")]
         return sorted(takes, key=lambda t: -t["created"])
 
     def add(self, voice: Path, details: TakeIn) -> dict:
@@ -90,7 +101,7 @@ class Recordings:
             "artist": song["artist"],
             "duration": round(seconds, 2),
             "created": time.time(),
-            "levels": Levels().model_dump(),
+            "levels": FRESH.model_dump(),
         }
         write_json(folder / "take.json", take)
         return take
@@ -104,8 +115,9 @@ class Recordings:
         shutil.rmtree(self.folder(take_id))
 
     def mixdown(self, take_id: str) -> np.ndarray:
-        take, levels = self.get(take_id), Levels(**self.get(take_id)["levels"])
-        voice = render.decode(self.folder(take_id) / "voice.wav") * levels.voice
+        take = self.get(take_id)
+        levels = Levels(**take["levels"])
+        voice = effects.add(render.decode(self.folder(take_id) / "voice.wav"), reverb=levels.reverb, echo=levels.echo) * levels.voice
         try:
             self.library.get(take["song_id"] or "")
         except KeyError:

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Button } from "./button";
@@ -21,7 +22,7 @@ export function Dialog({ title, onClose, children }: Props) {
     >
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-bold text-xl">{title}</h2>
-        <Button size="icon" aria-label="Close" onClick={onClose}><X /></Button>
+        <Button size="icon" aria-label={t("Close")} onClick={onClose}><X /></Button>
       </div>
       {children}
     </dialog>

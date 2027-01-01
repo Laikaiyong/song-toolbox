@@ -6,4 +6,7 @@
 - Signalsmith Stretch, under the MIT licence.
 - Archivo, under the SIL Open Font License.
 - OpenCC's Chinese character tables, under the Apache License 2.0.
+- The IPA dictionary for Japanese readings, from the `ipadic` package. See `IPADIC.txt`.
+- MeCab, inside `fugashi`, under the BSD licence.
+- pypinyin, under the MIT licence, and ToJyutping, under the BSD 2-Clause licence.
 - Artist names from Wikidata, in the public domain (CC0).

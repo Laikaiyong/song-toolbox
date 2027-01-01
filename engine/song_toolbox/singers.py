@@ -35,7 +35,7 @@ class SingerQueue:
         self.library = library
         self.path: Path = library.root / "queue.json"
         self._lock = threading.Lock()
-        self._entries: list[dict] = json.loads(self.path.read_text()) if self.path.exists() else []
+        self._entries: list[dict] = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else []
 
     def _save(self) -> None:
         write_json(self.path, self._entries)

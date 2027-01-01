@@ -31,7 +31,7 @@ class Locked(NotPlayable):
 
 def write_json(path: Path, data) -> None:
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False))
+    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -74,10 +74,10 @@ class Library:
         return folder
 
     def get(self, song_id: str) -> dict:
-        return json.loads((self.folder(song_id) / "song.json").read_text())
+        return json.loads((self.folder(song_id) / "song.json").read_text(encoding="utf-8"))
 
     def all(self) -> list[dict]:
-        songs = [json.loads(p.read_text()) for p in self.songs_dir.glob("*/song.json")]
+        songs = [json.loads(p.read_text(encoding="utf-8")) for p in self.songs_dir.glob("*/song.json")]
         return sorted(songs, key=lambda s: (s["artist"].lower(), s["title"].lower()))
 
     def update(self, song_id: str, **changes) -> dict:
@@ -162,7 +162,7 @@ class Library:
 
     def lyrics(self, song_id: str, name: str = "lyrics") -> dict | None:
         path = self.folder(song_id) / f"{name}.json"
-        return json.loads(path.read_text()) if path.exists() else None
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
     def save_lyrics(self, song_id: str, lines: list[ly.Line], language: str, origin: str) -> dict:
         data = {"language": language, "origin": origin, "lines": ly.to_json(lines)}

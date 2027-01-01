@@ -49,8 +49,10 @@ install_name_tool -id @rpath/libpython3.12.dylib "$res/python/lib/libpython3.12.
 
 echo "Launcher and icon"
 cp "$root/LICENSE" "$res/licences/Song Toolbox.txt"
-cp "$here/THIRD-PARTY.md" "$res/licences/"
+cp "$here/THIRD-PARTY.md" "$here/../licences/"*.txt "$res/licences/"
 "$res/bin/ffmpeg" -L > "$res/licences/FFmpeg.txt" 2>&1
+cp -R "$here"/*.lproj "$res/"
+mkdir -p "$res/en.lproj"
 sed "s/VERSION/$version/" "$here/Info.plist" > "$app/Contents/Info.plist"
 swiftc -O -target arm64-apple-macos14.0 -file-prefix-map "$root=." ${PROBE:+-D PROBE} "$here"/*.swift -o "$app/Contents/MacOS/Song Toolbox"
 swift "$here/icon/draw.swift" "$build/icon.iconset"

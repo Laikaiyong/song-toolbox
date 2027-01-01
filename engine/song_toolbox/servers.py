@@ -179,7 +179,7 @@ class MusicServer:
         self.file = library.root / "server.json"
 
     def _read(self) -> dict | None:
-        return json.loads(self.file.read_text()) if self.file.exists() else None
+        return json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else None
 
     def _open(self) -> Server:
         saved = self._read()

@@ -1,3 +1,4 @@
+import { language, t } from "./i18n";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { MusicFolder, Playlist, QueueEntry, Song } from "./api";
 
@@ -50,14 +51,14 @@ export function go(path: string, replace = false) {
 }
 
 export const WORKING: Partial<Record<Song["status"], string>> = {
-  queued: "Waiting its turn",
-  downloading: "Getting ready",
-  splitting: "Separating the voice",
-  listening: "Writing down the words",
-  measuring: "Finding the key",
+  queued: t("Waiting its turn"),
+  downloading: t("Getting ready"),
+  splitting: t("Separating the voice"),
+  listening: t("Writing down the words"),
+  measuring: t("Finding the key"),
 };
 
-const countries = new Intl.DisplayNames(undefined, { type: "region" });
+const countries = new Intl.DisplayNames(language, { type: "region" });
 export const countryName = (code: string) => countries.of(code) ?? code;
 
 export const FAVOURITES = "favourites";

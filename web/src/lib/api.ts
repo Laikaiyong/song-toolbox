@@ -1,3 +1,4 @@
+import { fromEngine, t } from "./i18n";
 export type Analysis = {
   key: number;
   mode: "major" | "minor";
@@ -23,8 +24,11 @@ export type Song = {
 export type Word = { text: string; start: number; end: number };
 export type Line = { words: Word[]; heard: boolean };
 export type Lyrics = { language: string; origin: "transcribed" | "supplied" | "shared"; lines: Line[] };
+/** The words in Latin letters, line for line. */
+export type Latin = { kind: "pinyin" | "jyutping" | "romaji" | "korean"; lines: Word[][] };
+type VideoLook = { shape: "wide" | "tall"; latin: boolean };
 export type SharedEntry = { id: number; rights: "mine" | "open" | "unsure"; lines: Line[] | null; created: number };
-export type Settings = { voice_low: number | null; voice_high: number | null; server: string; country: string };
+export type Settings = { voice_low: number | null; voice_high: number | null; server: string; country: string; updates: boolean };
 export type MusicFolder = { path: string | null; prepare: boolean; open: boolean; left: number; added: number; locked: number; unreadable: number; suggestion: string | null; picker: boolean };
 export type MusicServer = { kind: "Subsonic" | "Jellyfin"; url: string; user: string };
 export type ServerSong = { id: string; title: string; artist: string; seconds: number };
@@ -39,12 +43,15 @@ export type ArchiveItem = {
 };
 export type Video = { service: "youtube" | "vimeo" | "soundcloud"; url: string };
 export type WantedSong = { id: string; title: string; artist: string; video: Video | null };
+/** What the engine writes when a file names no artist. */
+const UNKNOWN = "Unknown artist";
+
 export type Playlist = { id: string; name: string; songs: string[]; wanted: WantedSong[] };
 export type FoundList = { name: string; songs: { title: string; artist: string }[]; here: number };
 export type Choice = { song_id: string } | { link: string };
 export type QueueEntry = { id: string; singer: string; title: string; artist: string } & ({ song_id: string; video?: undefined } | { song_id?: undefined; video: Video });
 export type Party = { url: string | null; qr: string | null };
-export type Levels = { voice: number; backing: number; vocals: number; nudge: number };
+export type Levels = { voice: number; backing: number; vocals: number; nudge: number; reverb: number; echo: number };
 type Sung = { singer: string; start: number; rate: number; semitones: number };
 /** A take sung to a video is the voice alone. */
 export type SungTo = Omit<Sung, "start"> & ({ song_id: string } | { video: { link: string; title: string; artist: string } });
@@ -75,11 +82,11 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
     headers: body && !form ? { "content-type": "application/json" } : undefined,
     body: form ? body : body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw new Error("Song Toolbox is not running. Start it again, then reload this page.");
+    throw new Error(t("Song Toolbox is not running. Start it again, then reload this page."));
   });
   if (!response.ok) {
     const detail = await response.json().then((d) => d.detail, () => null);
-    throw new Error(typeof detail === "string" ? detail : "That did not work. Check what you entered and try again.");
+    throw new Error(typeof detail === "string" ? fromEngine(detail) : t("That did not work. Check what you entered and try again."));
   }
   return response;
 }
@@ -99,18 +106,25 @@ async function download(path: string, body: unknown, name: string) {
 }
 
 export const api = {
-  songs: () => json<Song[]>("GET", "/songs"),
+  songs: async () => (await json<Song[]>("GET", "/songs")).map((song) => (song.artist === UNKNOWN ? { ...song, artist: t(UNKNOWN) } : song)),
   upload: (file: File) => {
     const form = new FormData();
     form.append("file", file);
     return json<Song>("POST", "/songs", form);
   },
   addFromLink: (link: string) => json<Song>("POST", "/songs/from-link", { link }),
-  update: (id: string, change: Partial<Pick<Song, "title" | "artist" | "favourite">>) => json<Song>("PATCH", `/songs/${id}`, change),
+  update: (id: string, change: Partial<Pick<Song, "title" | "artist" | "favourite">>) => json<Song>("PATCH", `/songs/${id}`, change.artist === t(UNKNOWN) ? { ...change, artist: UNKNOWN } : change),
   remove: (id: string) => json<void>("DELETE", `/songs/${id}`),
   karaoke: (id: string) => json<Song>("POST", `/songs/${id}/karaoke`),
   lyrics: (id: string) => json<Lyrics | null>("GET", `/songs/${id}/lyrics`),
   pasteLyrics: (id: string, text: string) => json<Lyrics>("PUT", `/songs/${id}/lyrics`, { text }),
+  latin: (id: string) => json<Latin | null>("GET", `/songs/${id}/latin`),
+  melody: (id: string) => json<[number, number, number][]>("GET", `/songs/${id}/melody`),
+  languages: () => json<string[]>("GET", "/languages"),
+  listenAgain: (id: string, language: string) => json<Song>("POST", `/songs/${id}/listen`, { language }),
+  songVideo: (song: Song, look: VideoLook & { semitones: number; vocals: number }) => download(`/songs/${song.id}/video`, look, `${song.title}.mp4`),
+  recordingVideo: (take: Take, look: VideoLook) => download(`/recordings/${take.id}/video`, look, `${take.title}${take.singer && ` by ${take.singer}`}.mp4`),
+  newVersion: () => json<{ version: string; newer: { version: string; url: string } | null }>("GET", "/update"),
   editLyrics: (id: string, line: number, edit: { text?: string; shift?: number; all_lines?: boolean }) =>
     json<Lyrics>("PATCH", `/songs/${id}/lyrics/${line}`, edit),
   restoreLyrics: (id: string) => json<Lyrics>("DELETE", `/songs/${id}/lyrics`),
@@ -180,6 +194,6 @@ export const api = {
 
 const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 export const noteName = (midi: number) => `${NOTES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
-export const keyName = (a: Analysis, shift = 0) => `${NOTES[(((a.key + shift) % 12) + 12) % 12]} ${a.mode}`;
+export const keyName = (a: Analysis, shift = 0) => t(a.mode === "major" ? "{0} major" : "{0} minor", NOTES[(((a.key + shift) % 12) + 12) % 12]);
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const signed = (n: number) => (n > 0 ? `+${n}` : String(n));

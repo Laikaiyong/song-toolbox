@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { api, type SungTo, type TakeDetails } from "@/lib/api";
 import { Recorder } from "@/lib/recorder";
@@ -23,10 +24,10 @@ export function useTake(music: Music) {
       await api.addRecording(pending.current!.voice, pending.current!.details);
       pending.current = null;
       setState("idle");
-      setNote("Saved. Find it under Recordings.");
+      setNote(t("Saved. Find it under Recordings."));
     } catch (error) {
       setState("unsaved");
-      setNote(`Not saved yet. ${(error as Error).message}`);
+      setNote(t("Not saved yet. {0}", (error as Error).message));
     }
   };
 
@@ -39,7 +40,7 @@ export function useTake(music: Music) {
     const details = music.end();
     if (!voice || silent) {
       setState("idle");
-      setNote("Nothing was recorded, because the microphone was silent. Check which microphone is in use.");
+      setNote(t("Nothing was recorded, because the microphone was silent. Check which microphone is in use."));
       return;
     }
     pending.current = { voice, details: { ...details, start: take.start } };

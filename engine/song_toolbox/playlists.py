@@ -20,7 +20,7 @@ class Playlists:
         self._lock = threading.Lock()
 
     def _read(self) -> list[dict]:
-        return json.loads(self.file.read_text()) if self.file.exists() else []
+        return json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else []
 
     def all(self) -> list[dict]:
         songs = self.library.all()

@@ -1,0 +1,8 @@
+"NSMicrophoneUsageDescription" = "Song Toolbox 用麦克风录下你的演唱，并测出你的音域。声音只留在这台 Mac 上。";
+"NSLocalNetworkUsageDescription" = "Song Toolbox 使用你的 Wi-Fi，让客人用手机点歌，并连接你自己的音乐服务器。";
+"NSAppleMusicUsageDescription" = "Song Toolbox 会读取你的音乐文件夹，让你购买或从 CD 复制的歌曲出现在这里。它不会改动里面的内容。";
+"NSDocumentsFolderUsageDescription" = "Song Toolbox 会读取你选择的音乐文件夹。";
+"NSDownloadsFolderUsageDescription" = "Song Toolbox 会读取你选择的音乐文件夹。";
+"NSDesktopFolderUsageDescription" = "Song Toolbox 会读取你选择的音乐文件夹。";
+"NSNetworkVolumesUsageDescription" = "Song Toolbox 会读取你选择的音乐文件夹。";
+"NSRemovableVolumesUsageDescription" = "Song Toolbox 会读取你选择的音乐文件夹和你的音乐 CD。";

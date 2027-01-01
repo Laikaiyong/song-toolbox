@@ -4,10 +4,12 @@ import json
 import logging
 import os
 import re
+import shutil
 import sys
 import tempfile
 import threading
 import webbrowser
+from dataclasses import asdict
 from pathlib import Path
 from typing import Literal
 
@@ -15,17 +17,18 @@ import httpx
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from . import lyrics as ly
-from . import covers, discs, folder, links, music, render, songlists, sources, stores, weblinks
+from . import __version__, covers, discs, effects, folder, latin, links, music, render, songlists, sources, stores, video, weblinks
 from .library import Library, NotPlayable, write_json
 from .party import Party
-from .pipeline import MODEL_BYTES, Engine
+from .pipeline import LANGUAGES, MODEL_BYTES, Engine
 from .playlists import Playlists
 from .recordings import Levels, Recordings, TakeIn
 from .servers import MusicServer, ServerProblem
 from .singers import Pick, SingerQueue
+from .updates import Updates
 
 PORT = int(os.environ.get("SONG_TOOLBOX_PORT", "4870"))
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -102,6 +105,29 @@ class FormatIn(BaseModel):
     format: Literal["mp3", "m4a", "flac", "wav", "ogg"]
 
 
+class ListenIn(BaseModel):
+    # Empty lets the computer work out the language.
+    language: str = ""
+
+    @field_validator("language")
+    @classmethod
+    def known(cls, language: str) -> str:
+        if language and language not in LANGUAGES:
+            raise ValueError("That language is not one it can listen for.")
+        return language
+
+
+class VideoIn(BaseModel):
+    shape: video.Shape = "wide"
+    latin: bool = False
+
+
+class SongVideoIn(VideoIn):
+    semitones: float = Field(0, ge=-12, le=12)
+    rate: float = Field(1, ge=0.5, le=2)
+    vocals: float = Field(0, ge=0, le=1.5)
+
+
 class FolderIn(BaseModel):
     path: str = Field(min_length=1, max_length=2000)
     prepare: bool = True
@@ -128,6 +154,13 @@ class SettingsIn(BaseModel):
     server: str = Field("", max_length=300)
     # Where the user buys music. Empty means the region set on this computer.
     country: str = Field("", pattern=r"^([A-Z]{2})?$")
+    updates: bool = True
+
+
+def keep_upload(file: UploadFile, target: Path) -> Path:
+    with target.open("wb") as out:
+        shutil.copyfileobj(file.file, out, 1 << 20)
+    return target
 
 
 def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI:
@@ -139,6 +172,7 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     playlists = Playlists(library)
     music_folder = folder.MusicFolder(library, engine)
     music_server = MusicServer(library)
+    updates = Updates()
     if watch:
         music_folder.start()
 
@@ -170,7 +204,7 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
         return JSONResponse({"detail": "The online service did not answer. Check your connection and try again."}, 502)
 
     def settings() -> dict:
-        saved = json.loads(settings_file.read_text()) if settings_file.exists() else {}
+        saved = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
         return SettingsIn(**saved).model_dump()
 
     def current(song_id: str) -> tuple[dict, list[ly.Line]]:
@@ -195,6 +229,18 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
             raise HTTPException(422, "The server address must start with http:// or https://.")
         write_json(settings_file, body.model_dump())
         return body
+
+    @app.get("/api/update")
+    def look_for_update():
+        return {"version": __version__, "newer": updates.newer() if settings()["updates"] else None}
+
+    @app.get("/api/languages")
+    def languages():
+        return sorted(LANGUAGES)
+
+    @app.get("/api/effects/{name}.wav")
+    def effect(name: Literal["reverb", "echo"]):
+        return Response(effects.as_wav(name), media_type="audio/wav")
 
     @app.get("/api/folder")
     def read_folder():
@@ -268,11 +314,8 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     @app.post("/api/songs")
     def upload(file: UploadFile):
         name = Path(file.filename or "song").name
-        with tempfile.NamedTemporaryFile(suffix=Path(name).suffix) as tmp:
-            while chunk := file.file.read(1 << 20):
-                tmp.write(chunk)
-            tmp.flush()
-            return library.add(Path(tmp.name), name=name)
+        with tempfile.TemporaryDirectory() as tmp:
+            return library.add(keep_upload(file, Path(tmp) / f"song{Path(name).suffix}"), name=name)
 
     @app.post("/api/songs/from-link")
     def add_from_link(body: WebLinkIn):
@@ -295,14 +338,15 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
 
     @app.post("/api/archive")
     def archive_add(body: ArchiveIn):
-        with tempfile.NamedTemporaryFile(suffix=Path(body.name).suffix) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / f"song{Path(body.name).suffix}"
             try:
-                source = sources.download(body.identifier, body.name, Path(tmp.name))
+                source = sources.download(body.identifier, body.name, target)
             except PermissionError as error:
                 raise HTTPException(403, str(error))
             except FileNotFoundError:
                 raise HTTPException(404, "That track is no longer available.")
-            return library.add(Path(tmp.name), name=body.name, source=source)
+            return library.add(target, name=body.name, source=source)
 
     @app.patch("/api/songs/{song_id}")
     def rename(song_id: str, body: DetailsIn):
@@ -316,6 +360,28 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
     def make_karaoke(song_id: str):
         song = library.get(song_id)
         return engine.submit(song_id) if song["status"] in ("added", "failed") else song
+
+    @app.post("/api/songs/{song_id}/listen")
+    def listen_again(song_id: str, body: ListenIn):
+        if library.get(song_id)["status"] != "ready":
+            raise HTTPException(409, "Make the karaoke version first.")
+        return engine.submit(song_id, listen_again={"language": body.language or None})
+
+    @app.get("/api/songs/{song_id}/latin")
+    def lyrics_in_latin(song_id: str):
+        data, lines = current(song_id)
+        spelled = latin.spell(lines, data["language"])
+        return spelled and {"kind": spelled["kind"], "lines": [[asdict(w) for w in line] for line in spelled["lines"]]}
+
+    @app.get("/api/songs/{song_id}/melody")
+    def melody(song_id: str):
+        file = library.folder(song_id) / "melody.json"
+        if not file.exists():
+            vocals = library.audio(song_id, "vocals")
+            if not vocals.exists():
+                raise HTTPException(409, "Make the karaoke version first.")
+            write_json(file, music.melody(str(vocals)))
+        return json.loads(file.read_text(encoding="utf-8"))
 
     @app.get("/api/songs/{song_id}/audio/{part}")
     def audio(song_id: str, part: Literal["original", "vocals", "backing"]):
@@ -444,12 +510,45 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
         return save_file(render.mix(parts), body.title, body.format)
 
     def save_file(audio, title: str, kind: str) -> FileResponse:
+        target = export_path(title, kind)
+        render.encode(audio, target, title)
+        return FileResponse(target, filename=target.name)
+
+    def export_path(title: str, kind: str) -> Path:
         name = re.sub(r"[^\w -]", "", title).strip() or "Song Toolbox"
         folder = library.root / "exports"
         folder.mkdir(exist_ok=True)
-        target = folder / f"{name}.{kind}"
-        render.encode(audio, target, title)
+        return folder / f"{name}.{kind}"
+
+    def save_video(audio, song: dict, singer: str, start: float, rate: float, body: VideoIn) -> FileResponse:
+        data, lines = current(song["id"])
+        spelled = latin.spell(lines, data["language"]) if body.latin else None
+        lines, spelled = video.fit(lines, spelled and spelled["lines"], start, rate, audio.shape[1] / render.RATE)
+        licence = song["source"].get("licence", "")
+        card = video.Card(song["title"], song["artist"], singer, licence and f"{song['title']} by {song['artist']}, {licence}, changed")
+        title = f"{song['title']} sung by {singer}" if singer else f"{song['title']} karaoke"
+        with tempfile.TemporaryDirectory() as tmp:
+            made = video.make(audio, lines, spelled, card, library.cover(song["id"]), body.shape, Path(tmp))
+            target = export_path(title, "mp4")
+            shutil.move(made, target)
         return FileResponse(target, filename=target.name)
+
+    @app.post("/api/songs/{song_id}/video")
+    def song_video(song_id: str, body: SongVideoIn):
+        song = library.get(song_id)
+        current(song_id)
+        track = render.Track(id=song_id, semitones=body.semitones, rate=body.rate, vocals=body.vocals)
+        sound = render.render_track(track, library.audio(song_id, "vocals"), library.audio(song_id, "backing"))
+        return save_video(render.mix([sound]), song, "", 0, body.rate, body)
+
+    @app.post("/api/recordings/{take_id}/video")
+    def recording_video(take_id: str, body: VideoIn):
+        take = recordings.get(take_id)
+        try:
+            song = library.get(take["song_id"] or "")
+        except KeyError:
+            raise HTTPException(409, "The song was removed, so there are no words to show.")
+        return save_video(recordings.mixdown(take_id), song, take["singer"], take["start"], take["rate"], body)
 
     @app.get("/api/models")
     def models():
@@ -565,12 +664,9 @@ def create_app(library: Library, engine: Engine, watch: bool = False) -> FastAPI
 
     @app.post("/api/recordings", status_code=201)
     def add_recording(file: UploadFile, details: str = Form()):
-        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-            while chunk := file.file.read(1 << 20):
-                tmp.write(chunk)
-            tmp.flush()
+        with tempfile.TemporaryDirectory() as tmp:
             try:
-                return recordings.add(Path(tmp.name), TakeIn.model_validate_json(details))
+                return recordings.add(keep_upload(file, Path(tmp) / "voice.wav"), TakeIn.model_validate_json(details))
             except ValidationError:
                 raise HTTPException(422, "The recording details were not complete.")
             except ValueError as error:

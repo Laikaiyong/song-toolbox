@@ -2,7 +2,7 @@ import AppKit
 
 func makeMenu() -> NSMenu {
     func item(_ title: String, _ action: Selector, _ key: String, _ modifiers: NSEvent.ModifierFlags = .command) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        let item = NSMenuItem(title: t(title), action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = modifiers
         return item
     }
@@ -32,7 +32,7 @@ func makeMenu() -> NSMenu {
     let bar = NSMenu()
     for (title, items) in menus {
         let holder = NSMenuItem()
-        holder.submenu = NSMenu(title: title)
+        holder.submenu = NSMenu(title: t(title))
         items.forEach { holder.submenu!.addItem($0) }
         bar.addItem(holder)
     }

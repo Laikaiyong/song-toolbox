@@ -1,5 +1,6 @@
 """Where a song can be bought as a file. Only its name and the country are sent, and only when the user asks."""
 
+import ctypes
 import json
 import locale
 import re
@@ -14,7 +15,7 @@ import httpx
 from .songlists import artist_keys, title_key
 
 SEARCH = "https://itunes.apple.com/search"
-COUNTRIES = frozenset(json.loads((Path(__file__).parent / "stores.json").read_text()))
+COUNTRIES = frozenset(json.loads((Path(__file__).parent / "stores.json").read_text(encoding="utf-8")))
 
 
 @lru_cache(maxsize=1)
@@ -22,6 +23,10 @@ def home_country() -> str:
     """The region set on this computer. "en_US@rg=myzzzz" means English words and the region Malaysia."""
     if sys.platform == "darwin":
         found = subprocess.run(["defaults", "read", "-g", "AppleLocale"], capture_output=True, text=True).stdout
+    elif sys.platform == "win32":
+        name = ctypes.create_unicode_buffer(8)
+        ctypes.windll.kernel32.GetUserDefaultGeoName(name, len(name))
+        found = f"_{name.value}"
     else:
         found = locale.getlocale()[0] or ""
     region = re.search(r"rg=([a-z]{2})", found, re.I) or re.search(r"[_-]([A-Z]{2})\b", found)

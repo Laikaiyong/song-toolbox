@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AddLink } from "@/components/AddLink";
@@ -21,27 +22,27 @@ export function Search({ route: { query, online } }: { route: Route }) {
     <div className="space-y-10">
       {words.length > 0 && (
         <section>
-          <h2 className="mb-3 font-bold text-xl">Your songs</h2>
-          {mine.length ? <SongRows songs={mine} /> : <p className="text-soft">None of your songs match “{query}”.</p>}
+          <h2 className="mb-3 font-bold text-xl">{t("Your songs")}</h2>
+          {mine.length ? <SongRows songs={mine} /> : <p className="text-soft">{t("None of your songs match “{0}”.", query)}</p>}
         </section>
       )}
       {words.length > 0 && <ServerSongs query={query.trim()} />}
       <section>
-        <h2 className="font-bold text-xl">Free music</h2>
-        <p className="mb-4 text-soft">Released by small labels on the Internet Archive, under licences that let you change and share it.</p>
+        <h2 className="font-bold text-xl">{t("Free music")}</h2>
+        <p className="mb-4 text-soft">{t("Released by small labels on the Internet Archive, under licences that let you change and share it.")}</p>
         {!words.length && (
-          <p className="flex flex-wrap items-center gap-2">Search above, or start with
+          <p className="flex flex-wrap items-center gap-2">{t("Search above, or start with")}
             {["Folk", "Rock", "Blues", "Country", "Jazz", "Pop"].map((style) => <Button key={style} size="sm" variant="secondary" onClick={() => go(searchPath(style, true))}>{style}</Button>)}
           </p>
         )}
-        {words.length > 0 && !online && <Button variant="secondary" onClick={() => go(searchPath(query, true), true)}>Search free music for “{query}”</Button>}
+        {words.length > 0 && !online && <Button variant="secondary" onClick={() => go(searchPath(query, true), true)}>{t("Search free music for “{0}”", query)}</Button>}
         {words.length > 0 && online && <Online key={query} query={query} />}
       </section>
       {words.length > 0 && (
         <section>
-          <h2 className="font-bold text-xl">Any other song</h2>
-          <p className="mb-4 max-w-xl text-soft">Find a karaoke version on YouTube, copy its link, and paste it into the search box above. It plays here in YouTube’s own player.</p>
-          <KaraokeSearch song={query}>Find “{query}” karaoke on YouTube</KaraokeSearch>
+          <h2 className="font-bold text-xl">{t("Any other song")}</h2>
+          <p className="mb-4 max-w-xl text-soft">{t("Find a karaoke version on YouTube, copy its link, and paste it into the search box above. It plays here in YouTube’s own player.")}</p>
+          <KaraokeSearch song={query}>{t("Find “{0}” karaoke on YouTube", query)}</KaraokeSearch>
         </section>
       )}
     </div>
@@ -51,7 +52,7 @@ export function Search({ route: { query, online } }: { route: Route }) {
 function FileLink({ link }: { link: string }) {
   return (
     <section className="max-w-xl">
-      <h1 className="mb-4 text-2xl font-bold">Add this link</h1>
+      <h1 className="mb-4 text-2xl font-bold">{t("Add this link")}</h1>
       <AddLink start={link} onAdded={() => go("songs")} />
     </section>
   );
@@ -62,12 +63,12 @@ function PastedLink({ link }: { link: string }) {
   const [busy, setBusy] = useState(false);
   return (
     <section>
-      <h1 className="text-2xl font-bold">Sing this link</h1>
-      <p className="mt-1 mb-4 max-w-xl text-soft">Links from YouTube, Vimeo and SoundCloud play in their own player, with their ads if they have any.</p>
+      <h1 className="text-2xl font-bold">{t("Sing this link")}</h1>
+      <p className="mt-1 mb-4 max-w-xl text-soft">{t("Links from YouTube, Vimeo and SoundCloud play in their own player, with their ads if they have any.")}</p>
       <Button variant="primary" disabled={busy} onClick={() => {
         setBusy(true);
-        void attempt(api.joinQueue({ link }), (queue) => { setSingers(queue); say(`${queue.at(-1)!.title} is in the sing queue.`); go("queue"); }).then(() => setBusy(false));
-      }}>{busy ? "Checking the link…" : "Add to the sing queue"}</Button>
+        void attempt(api.joinQueue({ link }), (queue) => { setSingers(queue); say(t("{0} is in the sing queue.", queue.at(-1)!.title)); go("queue"); }).then(() => setBusy(false));
+      }}>{busy ? t("Checking the link…") : t("Add to the sing queue")}</Button>
     </section>
   );
 }
@@ -85,12 +86,12 @@ function Online({ query }: { query: string }) {
   }, [query]);
 
   if (problem) return <p role="alert" className="text-bad">{problem}</p>;
-  if (!hits) return <p role="status">Searching…</p>;
+  if (!hits) return <p role="status">{t("Searching…")}</p>;
   if (!hits.length) {
     return (
       <div className="space-y-3">
-        <p>No free music matches “{query}”. Songs by well-known artists are not free to share, so they are not here. If you have the file, add it and sing it.</p>
-        <Button variant="primary" onClick={addMusic}>Add your own file</Button>
+        <p>{t("No free music matches “{0}”. Songs by well-known artists are not free to share, so they are not here. If you have the file, add it and sing it.", query)}</p>
+        <Button variant="primary" onClick={addMusic}>{t("Add your own file")}</Button>
       </div>
     );
   }
@@ -98,10 +99,10 @@ function Online({ query }: { query: string }) {
   if (item) {
     return (
       <>
-        <Button size="sm" className="mb-2 -ml-3" onClick={() => setItem(null)}><ArrowLeft size={16} /> Back to results</Button>
+        <Button size="sm" className="mb-2 -ml-3" onClick={() => setItem(null)}><ArrowLeft size={16} />{" "}{t("Back to results")}</Button>
         <h3 className="mb-2 text-lg font-semibold">{item.hit.title}</h3>
-        {!item.found && <p role="status">Opening…</p>}
-        {item.found?.tracks.length === 0 && <p>This one has no playable tracks.</p>}
+        {!item.found && <p role="status">{t("Opening…")}</p>}
+        {item.found?.tracks.length === 0 && <p>{t("This one has no playable tracks.")}</p>}
         <ul>
           {item.found?.tracks.map((track) => (
             <li key={track.name} className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-raised/60">
@@ -124,7 +125,7 @@ function Online({ query }: { query: string }) {
           }}>
             <img src={`https://archive.org/services/img/${encodeURIComponent(hit.identifier)}`} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-square w-full rounded bg-raised object-cover" />
             <span className="mt-2.5 block truncate font-semibold">{hit.title}</span>
-            <span className="block truncate text-sm text-soft">{[hit.creator].flat().filter(Boolean).join(", ") || "Unknown artist"}</span>
+            <span className="block truncate text-sm text-soft">{[hit.creator].flat().filter(Boolean).join(", ") || t("Unknown artist")}</span>
           </button>
         </li>
       ))}

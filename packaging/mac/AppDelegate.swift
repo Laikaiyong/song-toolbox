@@ -6,7 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let engine = Engine()
     private var window: NSWindow!
     private(set) var web: WKWebView!
-    private let starting = NSTextField(labelWithString: "Starting Song Toolbox…")
+    private let starting = NSTextField(labelWithString: t("Starting Song Toolbox…"))
 
     func applicationDidFinishLaunching(_: Notification) {
         makeWindow()
@@ -67,10 +67,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func fail() {
         let alert = NSAlert()
-        alert.messageText = "Song Toolbox stopped working"
-        alert.informativeText = "Your songs are safe. Open Song Toolbox again. If this keeps happening, the log file shows what went wrong."
-        alert.addButton(withTitle: "Quit")
-        alert.addButton(withTitle: "Show log file")
+        alert.messageText = t("Song Toolbox stopped working")
+        alert.informativeText = t("Your songs are safe. Open Song Toolbox again. If this keeps happening, the log file shows what went wrong.")
+        alert.addButton(withTitle: t("Quit"))
+        alert.addButton(withTitle: t("Show log file"))
         if alert.runModal() == .alertSecondButtonReturn {
             NSWorkspace.shared.activateFileViewerSelecting([engine.log])
         }

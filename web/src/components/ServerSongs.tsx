@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { AddTrack } from "@/components/AddTrack";
 import { api, clock, type ServerSong } from "@/lib/api";
@@ -21,8 +22,8 @@ export function ServerSongs({ query }: { query: string }) {
   if (!connected) return null;
   return (
     <section>
-      <h2 className="mb-3 text-xl font-bold">On your server</h2>
-      {error ? <p role="alert" className="text-bad">{error}</p> : !found ? <p role="status">Searching…</p> : !found.length ? <p className="text-soft">Nothing on your server matches “{query}”.</p> : (
+      <h2 className="mb-3 text-xl font-bold">{t("On your server")}</h2>
+      {error ? <p role="alert" className="text-bad">{error}</p> : !found ? <p role="status">{t("Searching…")}</p> : !found.length ? <p className="text-soft">{t("Nothing on your server matches “{0}”.", query)}</p> : (
         <ul>
           {found.map((song) => (
             <li key={song.id} className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-raised/60">

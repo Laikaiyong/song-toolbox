@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -16,14 +17,14 @@ export function Tuning({ song, disabled, className = "space-y-3" }: { song: Song
   return (
     <div className={className}>
       <div>
-        <Slider label="Key" disabled={disabled} min={-7} max={7} step={1} value={semitones} show={key || "as recorded"} onChange={(to) => player.tune({ semitones: to })} />
+        <Slider label={t("Key")} disabled={disabled} min={-7} max={7} step={1} value={semitones} show={key || t("as recorded")} onChange={(to) => player.tune({ semitones: to })} />
         {fit !== null && fit !== semitones && !disabled && (
-          <Button size="sm" variant="outline" className="mt-1" onClick={() => player.tune({ semitones: fit })}>Fit my voice ({signed(fit)})</Button>
+          <Button size="sm" variant="outline" className="mt-1" onClick={() => player.tune({ semitones: fit })}>{t("Fit my voice ({0})", signed(fit))}</Button>
         )}
       </div>
-      <Slider label="Speed" disabled={disabled} min={0.5} max={1.5} step={0.05} value={rate} show={`${Math.round(rate * 100)}%`} onChange={(to) => player.tune({ rate: to })} />
+      <Slider label={t("Speed")} disabled={disabled} min={0.5} max={1.5} step={0.05} value={rate} show={`${Math.round(rate * 100)}%`} onChange={(to) => player.tune({ rate: to })} />
       {song.status === "ready" && (
-        <Slider label="Original singer" min={0} max={1} step={0.05} value={vocals} show={vocals ? `${Math.round(vocals * 100)}%` : "off"} onChange={(v) => player.setVocals(v)} />
+        <Slider label={t("Original singer")} min={0} max={1} step={0.05} value={vocals} show={vocals ? `${Math.round(vocals * 100)}%` : t("off")} onChange={(v) => player.setVocals(v)} />
       )}
     </div>
   );

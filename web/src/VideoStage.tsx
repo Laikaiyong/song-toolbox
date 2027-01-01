@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ChevronDown } from "lucide-react";
 import { useRef, useState } from "react";
 import { KaraokeSearch } from "@/components/KaraokeSearch";
@@ -55,33 +56,33 @@ export function VideoStage({ entry, video, onClose }: Props) {
   const busy = take.state !== "idle";
 
   return (
-    <section aria-label="Big player" className="stage fixed inset-0 z-40 flex flex-col bg-page">
+    <section aria-label={t("Big player")} className="stage fixed inset-0 z-40 flex flex-col bg-page">
       <header className="flex items-center gap-3 px-3 py-2.5 sm:px-6">
-        <Button size="icon" aria-label="Close" title="Close" disabled={busy && take.state !== "unsaved"} onClick={onClose}><ChevronDown /></Button>
-        <h1 className="min-w-0 flex-1 leading-tight"><span className="block truncate text-lg font-bold">{entry.title}</span> <span className="block truncate text-soft">{entry.singer ? `sung by ${entry.singer}` : entry.artist}</span></h1>
-        {next && !state && <Button className="max-sm:hidden" disabled={busy} onClick={singNext}>Next: {next.singer || next.title}</Button>}
-        <a className="px-2 text-sm text-soft underline hover:text-text" href={video.url} target="_blank" rel="noreferrer">Open on {service.name}</a>
+        <Button size="icon" aria-label={t("Close")} title={t("Close")} disabled={busy && take.state !== "unsaved"} onClick={onClose}><ChevronDown /></Button>
+        <h1 className="min-w-0 flex-1 leading-tight"><span className="block truncate text-lg font-bold">{entry.title}</span> <span className="block truncate text-soft">{entry.singer ? t("sung by {0}", entry.singer) : entry.artist}</span></h1>
+        {next && !state && <Button className="max-sm:hidden" disabled={busy} onClick={singNext}>{t("Next: {0}", next.singer || next.title)}</Button>}
+        <a className="px-2 text-sm text-soft underline hover:text-text" href={video.url} target="_blank" rel="noreferrer">{t("Open on {0}", service.name)}</a>
       </header>
       <TakeNote take={take} />
 
       {state === "refused" && (
         <div role="alert" className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-side px-5 py-4 sm:px-10">
-          <p className="flex-1 basis-80"><span className="font-semibold">The owner only lets this play on {service.name}.</span> <span className="text-soft">Karaoke versions often play here.</span></p>
+          <p className="flex-1 basis-80"><span className="font-semibold">{t("The owner only lets this play on {0}.", service.name)}</span> <span className="text-soft">{t("Karaoke versions often play here.")}</span></p>
           <KaraokeSearch song={entry.title} />
         </div>
       )}
 
       {state && next && !busy && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-side px-5 py-4 sm:px-10">
-          <p className="flex-1 basis-60 text-2xl font-bold">Next up: {next.singer && `${next.singer}, `}{next.title}</p>
-          <Button size="lg" variant="primary" onClick={singNext}>Start</Button>
+          <p className="flex-1 basis-60 text-2xl font-bold">{t("Next up: {0}", [next.singer, next.title].filter(Boolean).join(", "))}</p>
+          <Button size="lg" variant="primary" onClick={singNext}>{t("Start")}</Button>
         </div>
       )}
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <iframe
           ref={embed.frame}
-          title={`${entry.title} on ${service.name}`}
+          title={t("{0} on {1}", entry.title, service.name)}
           src={service.src(new URL(video.url), true)}
           onLoad={embed.greet}
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
@@ -95,24 +96,24 @@ export function VideoStage({ entry, video, onClose }: Props) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           {practice && (
             <>
-              <label className="flex items-center gap-2">Speed
+              <label className="flex items-center gap-2">{t("Speed")}
                 <Select className="w-24!" value={speed} disabled={busy} onChange={(e) => embed.command("setPlaybackRate", Number(e.target.value))}>
                   {(SPEEDS.includes(speed) ? SPEEDS : [...SPEEDS, speed].sort((a, b) => a - b)).map((s) => <option key={s} value={s}>{Math.round(s * 100)}%</option>)}
                 </Select>
               </label>
               <div className="flex items-center gap-2 tabular-nums">
-                {!part && <Button variant="outline" onClick={() => setPart({ from: now.current, to: null })}>Repeat from here</Button>}
-                {part && !part.to && <Button variant="primary" disabled={second < part.from + 1} onClick={() => { setPart({ ...part, to: now.current }); again(part.from); }}>Repeat {clock(part.from)} to here</Button>}
-                {part?.to && <span>Repeating {clock(part.from)} to {clock(part.to)}</span>}
-                {part && <Button variant="outline" onClick={() => setPart(null)}>{part.to ? "Stop repeating" : "Cancel"}</Button>}
+                {!part && <Button variant="outline" onClick={() => setPart({ from: now.current, to: null })}>{t("Repeat from here")}</Button>}
+                {part && !part.to && <Button variant="primary" disabled={second < part.from + 1} onClick={() => { setPart({ ...part, to: now.current }); again(part.from); }}>{t("Repeat {0} to here", clock(part.from))}</Button>}
+                {part?.to && <span>{t("Repeating {0} to {1}", clock(part.from), clock(part.to))}</span>}
+                {part && <Button variant="outline" onClick={() => setPart(null)}>{part.to ? t("Stop repeating") : t("Cancel")}</Button>}
               </div>
             </>
           )}
-          <Button variant="outline" aria-pressed={showWords} onClick={() => setShowWords(!showWords)}>{showWords ? "Hide words" : words ? "Show words" : "Add words"}</Button>
+          <Button variant="outline" aria-pressed={showWords} onClick={() => setShowWords(!showWords)}>{showWords ? t("Hide words") : words ? t("Show words") : t("Add words")}</Button>
           <span className="flex-1" />
           <RecordButton take={take} disabled={state === "refused"} />
         </div>
-        <p className="mt-3 text-sm text-soft">Only your voice is recorded, not the video. To change the key or turn the singer down, <button type="button" className="underline hover:text-text disabled:opacity-45" disabled={busy} onClick={() => { onClose(); addMusic(); }}>add the song as a file</button>.</p>
+        <p className="mt-3 text-sm text-soft">{t("Only your voice is recorded, not the video. The key and the singer can only be changed in a song you have as a file.")}{" "}<button type="button" className="underline hover:text-text disabled:opacity-45" disabled={busy} onClick={() => { onClose(); addMusic(); }}>{t("Add the song as a file")}</button></p>
       </footer>
     </section>
   );
@@ -126,14 +127,14 @@ function Words({ words, onSave }: { words: string; onSave: (words: string) => vo
     return (
       <div className={shape}>
         <p tabIndex={0} className="min-h-0 flex-1 overflow-y-auto text-2xl leading-snug font-bold whitespace-pre-wrap">{words}</p>
-        <Button size="sm" className="mt-2 self-start" onClick={() => setEditing(true)}>Change the words</Button>
+        <Button size="sm" className="mt-2 self-start" onClick={() => setEditing(true)}>{t("Change the words")}</Button>
       </div>
     );
   }
   return (
     <form className={shape} onSubmit={(e) => { e.preventDefault(); onSave(draft.trim()); setEditing(!draft.trim()); }}>
-      <Textarea aria-label="Words" placeholder="Paste the words here. They stay on this computer." className="min-h-24 flex-1 resize-none" maxLength={50_000} value={draft} onChange={(e) => setDraft(e.target.value)} />
-      <Button type="submit" variant="primary" className="mt-3 self-start" disabled={draft.trim() === words}>Save</Button>
+      <Textarea aria-label={t("Words")} placeholder={t("Paste the words here. They stay on this computer.")} className="min-h-24 flex-1 resize-none" maxLength={50_000} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <Button type="submit" variant="primary" className="mt-3 self-start" disabled={draft.trim() === words}>{t("Save")}</Button>
     </form>
   );
 }

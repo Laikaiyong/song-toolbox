@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { audioContext } from "./deck";
 
 const PROCESSOR = `
@@ -22,6 +23,12 @@ let ready: Promise<void> | null = null;
 
 export class MicrophoneError extends Error {}
 
+/** The plain microphone, without the clean-up meant for calls. */
+export const microphone = () =>
+  navigator.mediaDevices
+    .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+    .catch(() => { throw new MicrophoneError(t("The microphone is not available. Allow Song Toolbox to use it, then try again.")); });
+
 /** Records the microphone on the same clock that plays the song. */
 export class Recorder {
   private blocks: Float32Array[] = [];
@@ -44,11 +51,7 @@ export class Recorder {
   static async open(): Promise<Recorder> {
     const context = audioContext();
     await context.resume();
-    const stream = await navigator.mediaDevices
-      .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      .catch(() => {
-        throw new MicrophoneError("The microphone is not available. Allow Song Toolbox to use it, then try again.");
-      });
+    const stream = await microphone();
     ready ??= context.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSOR], { type: "text/javascript" })));
     await ready;
     const source = context.createMediaStreamSource(stream);

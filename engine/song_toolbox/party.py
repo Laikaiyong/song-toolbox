@@ -39,7 +39,7 @@ def create_party_app(library: Library, queue: SingerQueue, code: str) -> FastAPI
     @app.get("/{given}")
     def page(given: str):
         check(given)
-        return HTMLResponse(PAGE.read_text())
+        return HTMLResponse(PAGE.read_text(encoding="utf-8"))
 
     @app.get("/{given}/songs")
     def songs(given: str):

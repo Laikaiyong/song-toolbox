@@ -21,6 +21,14 @@ MODEL_BYTES = 2_534_803_303
 BUSY = ("queued", "downloading", "splitting", "listening", "measuring")
 
 
+# What Whisper can be told to listen for.
+LANGUAGES = frozenset(
+    "af am ar as az ba be bg bn bo br bs ca cs cy da de el en es et eu fa fi fo fr gl gu ha haw he hi hr ht hu hy id is it ja jw ka kk km kn ko "
+    "la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt "
+    "uk ur uz vi yi yo zh yue".split()
+)
+
+
 class Engine:
     """Runs one song at a time, because each step can use the whole machine."""
 
@@ -36,8 +44,8 @@ class Engine:
     def start(self) -> None:
         threading.Thread(target=self._run, daemon=True).start()
 
-    def submit(self, song_id: str) -> dict:
-        song = self.library.update(song_id, status="queued", error=None)
+    def submit(self, song_id: str, **changes) -> dict:
+        song = self.library.update(song_id, status="queued", error=None, **changes)
         self.jobs.put(song_id)
         return song
 
@@ -61,14 +69,18 @@ class Engine:
         if not (folder / "backing.flac").exists():
             self.library.update(song_id, status="splitting")
             self._split(folder, self.library.audio(song_id, "original"))
-        if not (folder / "heard.json").exists():
+        again = self.library.get(song_id).get("listen_again")
+        if again or not (folder / "heard.json").exists():
             self.library.update(song_id, status="listening")
-            language, lines = self._listen(folder / "vocals.flac")
+            language, lines = self._listen(folder / "vocals.flac", again["language"] if again else None)
             write_json(folder / "heard.json", {"language": language, "lines": ly.to_json(lines)})
-            if self.library.lyrics(song_id) is None:
+            if again or self.library.lyrics(song_id) is None:
                 self.library.save_lyrics(song_id, lines, language, "transcribed")
+            if again:
+                return self.library.update(song_id, status="ready", listen_again=None)
         self.library.update(song_id, status="measuring")
         analysis = music.analyse(str(folder / "backing.flac"), str(folder / "vocals.flac"))
+        write_json(folder / "melody.json", music.melody(str(folder / "vocals.flac")))
         self.library.update(song_id, status="ready", analysis=analysis)
 
     def _prepare(self, song_id: str) -> None:
@@ -124,10 +136,10 @@ class Engine:
                 return WhisperModel(WHISPER, device="cpu", compute_type="int8", **options)
         return WhisperModel(WHISPER, compute_type="int8", **options)
 
-    def _listen(self, vocals: Path) -> tuple[str, list[ly.Line]]:
+    def _listen(self, vocals: Path, language: str | None = None) -> tuple[str, list[ly.Line]]:
         self._whisper = self._whisper or self._load_whisper()
         segments, info = self._whisper.transcribe(
-            str(vocals), word_timestamps=True, vad_filter=True, condition_on_previous_text=False
+            str(vocals), word_timestamps=True, vad_filter=True, condition_on_previous_text=False, language=language
         )
         lines = []
         loud = music.voice_heard(str(vocals))

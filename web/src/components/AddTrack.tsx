@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,16 +11,16 @@ export function AddTrack({ title, add, disabled = false }: { title: string; add:
   const { attempt, refresh, say } = useApp();
   const [state, setState] = useState<"new" | "adding" | "added">("new");
   return (
-    <Button size="sm" variant="secondary" aria-label={`Add ${title}`} disabled={disabled || state !== "new"} onClick={() => {
+    <Button size="sm" variant="secondary" aria-label={t("Add {0}", title)} disabled={disabled || state !== "new"} onClick={() => {
       setState("adding");
       void attempt(add().then(
         (song) => {
           setState("added");
-          say(`${title} added to your songs.`);
+          say(t("{0} added to your songs.", title));
           return shouldPrepare(song) ? api.karaoke(song.id).then(refresh) : refresh();
         },
         (error) => { setState("new"); throw error; },
       ));
-    }}><Download size={16} /> {{ new: "Add", adding: "Adding…", added: "Added" }[state]}</Button>
+    }}><Download size={16} /> {{ new: t("Add"), adding: t("Adding…"), added: t("Added") }[state]}</Button>
   );
 }

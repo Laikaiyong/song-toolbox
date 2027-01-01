@@ -1,3 +1,4 @@
+import { count, t } from "@/lib/i18n";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -5,8 +6,6 @@ import { Textarea } from "@/components/ui/input";
 import { api, type FoundList } from "@/lib/api";
 import { go, useApp } from "@/lib/app";
 import { filePick } from "./AddMusic";
-
-const plural = (n: number) => `${n.toLocaleString()} ${n === 1 ? "song" : "songs"}`;
 
 function Help({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,17 +38,17 @@ export function BringPlaylists({ onClose }: { onClose: () => void }) {
   const bring = () => run(async () => {
     const { added, playlists } = await api.bringLists(lists!.filter((_, i) => chosen.includes(i)));
     setPlaylists(playlists);
-    say(`${added.length} ${added.length === 1 ? "playlist" : "playlists"} added.`);
+    say(count(added.length, "{0} playlist added.", "{0} playlists added."));
     onClose();
     go(`playlist/${added[0]}`);
   });
 
   return (
-    <Dialog title="Bring your playlists" onClose={onClose}>
+    <Dialog title={t("Bring your playlists")} onClose={onClose}>
       {!lists && (
         <div className="space-y-5">
-          <p className="text-soft">See which songs you already have as files and can sing now. The rest stay on the list until you add the file or a karaoke video.</p>
-          <label className={`${filePick} bg-text text-page hover:opacity-80`}>Choose the file
+          <p className="text-soft">{t("See which songs you already have as files and can sing now. The rest stay on the list until you add the file or a karaoke video.")}</p>
+          <label className={`${filePick} bg-text text-page hover:opacity-80`}>{t("Choose the file")}
             <input type="file" accept=".zip,.json,.csv,.txt" disabled={busy} className="sr-only" onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -57,18 +56,18 @@ export function BringPlaylists({ onClose }: { onClose: () => void }) {
             }} />
           </label>
           <div>
-            <Help title="From Spotify">
-              Open <a className="underline" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">your Spotify privacy page</a> and ask for your account data. Spotify emails you when the ZIP is ready, which can take a few days. Choose that ZIP here.
+            <Help title={t("From Spotify")}>
+              {t("Ask Spotify for your account data. It emails you when the ZIP is ready, which can take a few days. Choose that ZIP here.")}{" "}<a className="underline" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">{t("Open your Spotify privacy page")}</a>
             </Help>
-            <Help title="From Apple Music on a Mac">In the Music app, open the playlist and choose File, Library, Export Playlist. Save it as plain text, then choose that file here.</Help>
-            <Help title="Type or paste a list">
+            <Help title={t("From Apple Music on a Mac")}>{t("In the Music app, open the playlist and choose File, Library, Export Playlist. Save it as plain text, then choose that file here.")}</Help>
+            <Help title={t("Type or paste a list")}>
               <form onSubmit={(e) => { e.preventDefault(); void read(text); }}>
-                <Textarea aria-label="Songs" rows={5} placeholder={"Artist - Song\nArtist - Song"} value={text} onChange={(e) => setText(e.target.value)} />
-                <Button type="submit" variant="secondary" className="mt-2" disabled={busy || !text.trim()}>Read the list</Button>
+                <Textarea aria-label={t("Songs")} rows={5} placeholder={t("Artist - Song\nArtist - Song")} value={text} onChange={(e) => setText(e.target.value)} />
+                <Button type="submit" variant="secondary" className="mt-2" disabled={busy || !text.trim()}>{t("Read the list")}</Button>
               </form>
             </Help>
           </div>
-          <p className="text-sm text-soft">Only song names are read, on this computer. The music itself stays in the other app.</p>
+          <p className="text-sm text-soft">{t("Only song names are read, on this computer. The music itself stays in the other app.")}</p>
         </div>
       )}
       {lists && (
@@ -80,19 +79,19 @@ export function BringPlaylists({ onClose }: { onClose: () => void }) {
                   <input type="checkbox" className="h-4 w-4 shrink-0 accent-text" checked={chosen.includes(i)} onChange={(e) => setChosen(e.target.checked ? [...chosen, i] : chosen.filter((c) => c !== i))} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{list.name}</span>
-                    <span className="block text-sm text-soft">{plural(list.songs.length)}, {list.here ? `${list.here.toLocaleString()} already here` : "none here yet"}</span>
+                    <span className="block text-sm text-soft">{count(list.songs.length, "{0} song", "{0} songs")}, {list.here ? t("{0} already here", list.here.toLocaleString()) : t("none here yet")}</span>
                   </span>
                 </label>
               </li>
             ))}
           </ul>
           <div className="mt-5 flex gap-2">
-            <Button variant="primary" disabled={busy || !chosen.length} onClick={() => void bring()}>{busy ? "Adding…" : `Add ${chosen.length} ${chosen.length === 1 ? "playlist" : "playlists"}`}</Button>
-            <Button onClick={() => { setLists(null); setProblem(null); }}>Back</Button>
+            <Button variant="primary" disabled={busy || !chosen.length} onClick={() => void bring()}>{busy ? t("Adding…") : count(chosen.length, "Add {0} playlist", "Add {0} playlists")}</Button>
+            <Button onClick={() => { setLists(null); setProblem(null); }}>{t("Back")}</Button>
           </div>
         </>
       )}
-      <p role="status" className="mt-3 text-bad empty:hidden">{busy && !lists ? "Reading…" : problem}</p>
+      <p role="status" className="mt-3 text-bad empty:hidden">{busy && !lists ? t("Reading…") : problem}</p>
     </Dialog>
   );
 }

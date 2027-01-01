@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Search as SearchIcon } from "lucide-react";
 import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ export function App() {
     if (!songs) return;
     player.know(songs);
     const done = songs.filter((s) => s.status === "ready" && before.current.some((b) => b.id === s.id && WORKING[b.status]));
-    if (done.length) say(`${done.map((s) => s.title).join(", ")}: ready to sing, with lyrics.`);
+    if (done.length) say(t("{0}: ready to sing, with lyrics.", done.map((s) => s.title).join(", ")));
     before.current = songs;
   }, [songs, say]);
   // A new file can fill a gap in a playlist from another app.
@@ -140,7 +141,7 @@ export function App() {
       )}
       {link?.video && <VideoStage key={link.id} entry={link} video={link.video} onClose={() => setLink(null)} />}
       {adding && (
-        <Dialog title="Add music" onClose={() => setAdding(false)}>
+        <Dialog title={t("Add music")} onClose={() => setAdding(false)}>
           <AddMusic onPicked={() => setAdding(false)} onSearch={() => { setAdding(false); go("search"); document.getElementById("search")?.focus(); }} />
         </Dialog>
       )}
@@ -194,7 +195,7 @@ function Shell({ hidden, loading }: { hidden: boolean; loading: boolean }) {
       </div>
       <PlayingElsewhere page={route.page} />
       {loaded && <PlayerBar panel={panel} onPanel={() => showPanel(!panel)} />}
-      {dragging && <p className="pointer-events-none fixed inset-3 z-50 grid place-items-center font-bold bg-page/90 text-3xl">Drop to add</p>}
+      {dragging && <p className="pointer-events-none fixed inset-3 z-50 grid place-items-center font-bold bg-page/90 text-3xl">{t("Drop to add")}</p>}
     </div>
   );
 }
@@ -210,10 +211,10 @@ function PlayingElsewhere({ page }: { page: string }) {
   const sound = useSound();
   if (!sound?.page || sound.page === page) return null;
   return (
-    <section aria-label="Playing on another page" className="flex items-center gap-2 border-t border-line bg-side px-4 py-2">
-      <p className="min-w-0 flex-1 truncate">{sound.name} is playing</p>
-      <Button size="sm" variant="outline" onClick={() => go(sound.page!)}>Open</Button>
-      <Button size="sm" variant="secondary" onClick={sound.stop}>Pause</Button>
+    <section aria-label={t("Playing on another page")} className="flex items-center gap-2 border-t border-line bg-side px-4 py-2">
+      <p className="min-w-0 flex-1 truncate">{t("{0} is playing", sound.name)}</p>
+      <Button size="sm" variant="outline" onClick={() => go(sound.page!)}>{t("Open")}</Button>
+      <Button size="sm" variant="secondary" onClick={sound.stop}>{t("Pause")}</Button>
     </section>
   );
 }
@@ -241,14 +242,14 @@ function TopBar({ route, onAdd }: { route: Route; onAdd: () => void }) {
           id="search"
           type="search"
           autoComplete="off"
-          aria-label="Search your songs and free music"
-          placeholder="Search, or paste a link"
+          aria-label={t("Search your songs and free music")}
+          placeholder={t("Search, or paste a link")}
           className="h-11! pl-11!"
           value={text}
           onChange={(e) => { setText(e.target.value); go(searchPath(e.target.value), route.page === "search"); }}
         />
       </form>
-      <Button variant="secondary" onClick={onAdd}>Add music</Button>
+      <Button variant="secondary" onClick={onAdd}>{t("Add music")}</Button>
     </header>
   );
 }

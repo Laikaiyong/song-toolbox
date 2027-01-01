@@ -59,7 +59,7 @@ class MusicFolder:
         self._changed = threading.Event()
         self._growing: dict[str, list[int]] = {}
         self._left = 0
-        self._data = self._empty() | (json.loads(self.file.read_text()) if self.file.exists() else {})
+        self._data = self._empty() | (json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else {})
 
     @staticmethod
     def _empty() -> dict:

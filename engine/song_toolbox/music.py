@@ -99,3 +99,40 @@ def analyse(path_mix: str, path_vocals: str) -> dict:
         "low": None if low is None else round(float(low), 1),
         "high": None if high is None else round(float(high), 1),
     }
+
+
+MELODY_STEP = 0.05
+SHORTEST_NOTE = 0.12
+
+
+def notes_in(pitches: list[float | None], step: float) -> list[tuple[float, float, int]]:
+    """Joins readings into sung notes: start, end and MIDI note."""
+    notes: list[tuple[float, float, int]] = []
+    held: list[float] = []
+    for i, pitch in enumerate([*pitches, None]):
+        if held and (pitch is None or abs(pitch - float(np.median(held))) > 0.7):
+            if len(held) * step >= SHORTEST_NOTE:
+                notes.append((round((i - len(held)) * step, 3), round(i * step, 3), round(float(np.median(held)))))
+            held = []
+        if pitch is not None:
+            held.append(pitch)
+    return notes
+
+
+def melody(path_vocals: str) -> list[tuple[float, float, int]]:
+    """The tune the singer sang."""
+    import librosa
+    from scipy.signal import medfilt
+
+    v, sr = librosa.load(path_vocals, sr=16000, mono=True)
+    hop = round(sr * MELODY_STEP)
+    pitch = librosa.hz_to_midi(librosa.yin(v, fmin=65, fmax=1000, sr=sr, frame_length=2048, hop_length=hop))
+    level = librosa.feature.rms(y=v, frame_length=2048, hop_length=hop)[0][: len(pitch)]
+    pitch = medfilt(pitch[: len(level)], 5)
+    sung = level > 0.1 * np.percentile(level, 98)
+    if sung.sum() < 20:
+        return []
+    middle = float(np.median(pitch[sung]))
+    # The detector sometimes reports a note an octave off, and no tune leaps that far from its middle.
+    pitch = np.where(pitch - middle > 14, pitch - 12, np.where(middle - pitch > 14, pitch + 12, pitch))
+    return notes_in([float(p) if on else None for p, on in zip(pitch, sung)], MELODY_STEP)
