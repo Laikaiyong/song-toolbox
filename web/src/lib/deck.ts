@@ -36,6 +36,8 @@ export class Deck {
     private voice: GainNode,
     private music: GainNode,
     readonly duration: number,
+    /** False when only the original recording was there to load. */
+    readonly split: boolean,
   ) {}
 
   static async load(song: Song): Promise<Deck> {
@@ -71,7 +73,7 @@ export class Deck {
       splitter.connect(merger, pair * 2 + 1, 1);
       merger.connect(gain).connect(speakers());
     });
-    return new Deck(node, gains[1], gains[0], length / context.sampleRate);
+    return new Deck(node, gains[1], gains[0], length / context.sampleRate, split);
   }
 
   /** What the listener hears right now, including the delay of wireless headphones. */

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Song } from "./api";
 import { audioContext, Deck, type Loop, speakers } from "./deck";
+import { claim, release, type Sound } from "./sound";
 
 export type PlayerState = {
   song: Song | null;
@@ -36,6 +37,10 @@ class Player {
   private deck: Deck | null = null;
   private listeners = new Set<() => void>();
   private request = 0;
+  private latest = new Map<string, Song>();
+  private startWhenLoaded = false;
+  private swapping = false;
+  private sound: Sound = { name: "", page: null, stop: () => this.pause() };
   private onLockedEnd: (() => void) | null = null;
 
   constructor() {
@@ -63,7 +68,10 @@ class Player {
   }
 
   async open(song: Song, queue: Song[], { vocals = 1, autoplay = true } = {}) {
+    song = this.latest.get(song.id) ?? song;
     const request = ++this.request;
+    this.startWhenLoaded = autoplay;
+    claim(this.sound);
     void audioContext().resume();
     speakers().gain.value = this.state.volume;
     if (queue !== this.state.queue) {
@@ -79,7 +87,8 @@ class Player {
       this.deck = deck;
       deck.levels(vocals, 1);
       this.set({ phase: "paused" });
-      if (autoplay) this.toggle();
+      if (this.startWhenLoaded) this.toggle();
+      void this.useKaraoke();
       if (navigator.mediaSession) {
         navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.artist });
       }
@@ -88,7 +97,35 @@ class Player {
     }
   }
 
+  /** Songs as they are now. One that was opened too early gets its karaoke version without stopping. */
+  know(songs: Song[]) {
+    this.latest = new Map(songs.map((song) => [song.id, song]));
+    void this.useKaraoke();
+  }
+
+  private async useKaraoke() {
+    const song = this.latest.get(this.state.song?.id ?? "");
+    if (song?.status !== "ready" || !this.deck || this.deck.split || this.state.locked || this.swapping) return;
+    const request = this.request;
+    this.swapping = true;
+    const deck = await Deck.load(song).catch(() => null);
+    this.swapping = false;
+    if (!deck) return;
+    if (request !== this.request || this.state.locked) {
+      deck.dispose();
+      return void this.useKaraoke();
+    }
+    const time = this.now;
+    const before = this.deck;
+    this.deck = deck;
+    deck.levels(this.state.vocals, 1);
+    this.set({ song });
+    if (this.state.phase === "playing") this.run(time);
+    before.dispose();
+  }
+
   private run(from: number) {
+    claim(this.sound);
     const { rate, semitones, loop } = this.state;
     this.deck!.play(from, rate, semitones, loop);
     this.set({ phase: "playing", time: from, ended: false });
@@ -100,6 +137,7 @@ class Player {
     const start = this.now;
     const began = audioContext().currentTime + 0.3;
     const { rate, semitones } = this.state;
+    claim(this.sound);
     this.deck.stop();
     this.deck.play(start, rate, semitones, null, began);
     this.onLockedEnd = onEnd;
@@ -112,6 +150,12 @@ class Player {
     if (!this.state.locked) return;
     this.set({ locked: false });
     if (this.state.phase === "playing") this.toggle();
+    void this.useKaraoke();
+  }
+
+  pause() {
+    this.startWhenLoaded = false;
+    if (this.state.phase === "playing") this.toggle();
   }
 
   toggle() {
@@ -120,6 +164,7 @@ class Player {
       const time = this.now;
       this.deck.stop();
       this.set({ phase: "paused", time });
+      release(this.sound);
     } else {
       void audioContext().resume();
       this.run(this.state.time);
@@ -196,7 +241,8 @@ class Player {
     this.request++;
     this.deck?.dispose();
     this.deck = null;
-    // Mix and Recordings have their own levels and no volume control.
+    release(this.sound);
+    // Mix and Recordings have no volume control of their own.
     speakers().gain.value = 1;
     this.set({ ...start, queue: [] });
   }

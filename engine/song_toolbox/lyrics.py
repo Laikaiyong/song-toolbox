@@ -12,6 +12,9 @@ MARKER = re.compile(
 LRC_TIME = re.compile(r"\[(\d+):(\d+(?:\.\d+)?)\]")
 # Shorter unmatched runs are usually ad-libs or misheard words, not a chorus the sheet left out.
 MIN_HEARD_RUN = 4
+# Seconds of silence that no singer leaves inside one line.
+LONGEST_PAUSE = 5
+SHORTEST_WORD = 0.05
 
 
 @dataclass
@@ -29,7 +32,11 @@ class Line:
 
     @property
     def text(self) -> str:
-        return " ".join(w.text for w in self.words)
+        text = ""
+        for word in self.words:
+            close = text and _is_cjk(word.text[0]) and any(map(_is_cjk, text.rsplit(" ", 1)[-1]))
+            text += word.text if close or not text else f" {word.text}"
+        return text
 
 
 def to_json(lines: list[Line]) -> list[dict]:
@@ -67,6 +74,28 @@ def split_words(text: str) -> list[str]:
             else:
                 words.append(run)
     return words
+
+
+def break_at_pauses(words: list[Word]) -> list[Line]:
+    """Whisper sometimes puts the words before and after a solo in one line."""
+    lines: list[Line] = []
+    for word in words:
+        if not lines or word.start - lines[-1].words[-1].end > LONGEST_PAUSE:
+            lines.append(Line())
+        lines[-1].words.append(word)
+    return lines
+
+
+def start_with_voice(words: list[Word], loud: list[bool], step: float) -> list[Word]:
+    """Whisper starts a word up to 0.7 s early when silence comes before it. `loud` has one value every `step` seconds."""
+    settled = []
+    for word in words:
+        first, last = int(word.start / step), int((word.end - SHORTEST_WORD) / step)
+        start = word.start
+        if not any(loud[max(first - 3, 0) : first + 4]):
+            start = next((i * step for i in range(first, min(last, len(loud))) if loud[i]), start)
+        settled.append(Word(word.text, start, word.end))
+    return settled
 
 
 def parse_sheet(text: str) -> list[list[str]]:

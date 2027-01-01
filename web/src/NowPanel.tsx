@@ -4,8 +4,9 @@ import { Cover } from "@/components/Cover";
 import { SingButton } from "@/components/Songs";
 import { Button } from "@/components/ui/button";
 import { api, type Line, type Lyrics, type Song } from "@/lib/api";
-import { useApp } from "@/lib/app";
+import { useApp, WORKING } from "@/lib/app";
 import { player, usePlayerPart } from "@/lib/player";
+import { lineText } from "@/lib/words";
 
 export function NowPanel({ onClose }: { onClose: () => void }) {
   const { songs } = useApp();
@@ -53,11 +54,13 @@ function UpNext({ song }: { song: Song }) {
 
 /** Lines appear a little early so the singer can read ahead. */
 const LEAD_IN = 0.4;
-export const lineAt = (lines: Line[], time: number) => lines.findLastIndex((line) => line.words[0]!.start - LEAD_IN <= time);
+export const lineAt = (lines: Line[], time: number, early = LEAD_IN) => lines.findLastIndex((line) => line.words[0]!.start - early <= time);
+/** For following along. The player's clock moves every 0.25 s, so this only makes up for that. */
+const CLOCK_STEP = 0.125;
 
 function SmallLyrics({ song }: { song: Song }) {
   const [lyrics, setLyrics] = useState<Lyrics | null>(null);
-  const current = usePlayerPart((s) => (lyrics ? lineAt(lyrics.lines, s.time) : -1));
+  const current = usePlayerPart((s) => (lyrics ? lineAt(lyrics.lines, s.time, CLOCK_STEP) : -1));
   const active = useRef<HTMLLIElement>(null);
   const { attempt } = useApp();
   useEffect(() => {
@@ -69,17 +72,18 @@ function SmallLyrics({ song }: { song: Song }) {
   if (song.status !== "ready") {
     return (
       <div className="space-y-3 px-4 py-2">
-        <p className="text-soft">This song has no lyrics yet. Song Toolbox can write them down and separate the voice.</p>
+        <p className="text-soft">{WORKING[song.status] ? "The words are being written down. They appear here when the song is ready, usually in two or three minutes." : "This song has no lyrics yet. Song Toolbox can write them down and separate the voice."}</p>
         <SingButton song={song} />
       </div>
     );
   }
+  if (lyrics?.lines.length === 0) return <p className="px-4 py-2 text-soft">No words were heard in this song. Choose Sing, then Edit lyrics, to paste them.</p>;
   return (
     <ol className="min-h-0 flex-1 overflow-y-auto px-2 pb-[30vh] text-base leading-snug font-medium">
       {lyrics?.lines.map((line, i) => (
         <li key={i} ref={i === current ? active : null} aria-current={i === current || undefined}>
           <button type="button" className={`w-full px-2 py-1.5 text-left hover:bg-raised ${i === current ? "text-accent" : "text-soft"}`} onClick={() => player.seek(line.words[0]!.start)}>
-            {line.words.map((w) => w.text).join(" ")}
+            {lineText(line.words)}
           </button>
         </li>
       ))}

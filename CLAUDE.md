@@ -35,6 +35,8 @@ cd site && pnpm run deploy             # after pnpm exec cf login
 cd site/film && uv run --project ../../engine --with playwright --with pillow python film.py <work folder> [scene ...]
 ```
 
+`site/film/shorts.py` makes the five vertical Shorts the same way. Finished ones and their posting text are in `~/Movies/song-toolbox-shorts`.
+
 After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`. The page groups the film's 12 chapters under 7 words.
 
 The page keeps words to a minimum and looks like a music fantasy: a lake at night where the song is the northern lights and the visitor sings from a boat. It turns to dawn further down. `sky.js` paints the sky, `strings.js` the strings and the notes that rise when the singer is turned down. All of them follow the demo clip's real loudness, kept in `sound.js`, so a new clip needs new letters there. The app itself stays plain.
@@ -49,6 +51,8 @@ Minimal and neutral. One accent colour, thin lines, normal type, no decoration. 
 
 ## Learned
 
+- Whisper starts a word up to 0.7 s early when silence comes before it. `lyrics.start_with_voice` moves it to where the separated voice begins. The player's clock itself was within 2 ms of the sound in Chrome and WebKit.
+- Only one thing plays at a time. `web/src/lib/sound.ts` decides, and Mix and Recordings stay mounted so they play on while the user is on another page.
 - Embedded players are driven with `postMessage`, not the services' scripts, because a script in this page could reach the local API. Vimeo takes `ended` as an event name and reports it as `finish`.
 - Spotify's data download was read from other projects' parsers, not from a real file. `songlists.py` expects `Playlist1.json` with `items[].track.trackName`, and `YourLibrary.json` with `tracks[].track`.
 - `engine/song_toolbox/artists.txt` pairs Chinese singers' names with their English ones, so "Jay Chou" finds 周杰倫. `engine/tools/artist_names.py` makes it from Wikidata.

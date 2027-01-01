@@ -63,6 +63,20 @@ def find_pulse(onsets: np.ndarray, fps: float, rough: float) -> tuple[float, flo
     return bpm, float(-np.angle(waves[best]) / (2 * np.pi) % 1 * 60 / bpm)
 
 
+VOICE_STEP = 0.01
+
+
+def voice_heard(path_vocals: str) -> list[bool]:
+    """Whether someone is singing, every `VOICE_STEP` seconds."""
+    import librosa
+
+    v, sr = librosa.load(path_vocals, sr=16000, mono=True)
+    level = librosa.feature.rms(y=v, frame_length=640, hop_length=round(sr * VOICE_STEP))[0]
+    # Measured against the singing alone, so a song that is mostly instrumental is judged the same way.
+    sung = level[level > 1e-4]
+    return (level > 0.08 * np.percentile(sung, 95)).tolist() if len(sung) else [False] * len(level)
+
+
 def analyse(path_mix: str, path_vocals: str) -> dict:
     import librosa
 

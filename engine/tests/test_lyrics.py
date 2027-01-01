@@ -40,6 +40,24 @@ def test_cjk_is_timed_per_character():
     assert ly.split_words("我爱你, baby") == ["我", "爱", "你,", "baby"]
 
 
+def test_chinese_is_written_without_spaces_between_characters():
+    line = ly.Line(ly.spread(ly.split_words("我爱你, baby 晴天"), 0, 5))
+    assert line.text == "我爱你, baby 晴天"
+
+
+def test_a_line_sung_around_a_solo_becomes_two():
+    lines = ly.break_at_pauses([ly.Word("one", 1, 2), ly.Word("two", 2.5, 3), ly.Word("three", 30, 31)])
+    assert [line.text for line in lines] == ["one two", "three"]
+    assert ly.break_at_pauses([]) == []
+
+
+def test_a_word_that_starts_in_silence_waits_for_the_voice():
+    loud = [False] * 100 + [True] * 100
+    early, sung, unheard = ly.start_with_voice([ly.Word("a", 0.5, 1.5), ly.Word("b", 1.5, 1.8), ly.Word("c", 0.1, 0.4)], loud, 0.01)
+    assert (early.start, early.end) == (1.0, 1.5)
+    assert (sung.start, unheard.start) == (1.5, 0.1)
+
+
 def test_lrc_round_trip_keeps_words_and_line_times():
     text = "[00:59.99]first line\n[01:05.50]second line\n"
     assert ly.to_lrc(ly.parse_lrc(text)) == text

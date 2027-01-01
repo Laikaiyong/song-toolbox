@@ -130,6 +130,7 @@ class Engine:
             str(vocals), word_timestamps=True, vad_filter=True, condition_on_previous_text=False
         )
         lines = []
+        loud = music.voice_heard(str(vocals))
         for segment in segments:
             words = [
                 part
@@ -137,6 +138,5 @@ class Engine:
                 if (texts := ly.split_words(w.word))
                 for part in ly.spread(texts, float(w.start), float(w.end))
             ]
-            if words:
-                lines.append(ly.Line(words))
+            lines += ly.break_at_pauses(ly.start_with_voice(words, loud, music.VOICE_STEP))
         return info.language, lines

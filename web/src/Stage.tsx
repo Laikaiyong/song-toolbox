@@ -6,8 +6,9 @@ import { RecordButton, TakeNote } from "@/components/TakeNote";
 import { Button } from "@/components/ui/button";
 import { Range } from "@/components/ui/slider";
 import { api, clock, type Line, type Lyrics, type Song } from "@/lib/api";
-import { useApp } from "@/lib/app";
+import { useApp, WORKING } from "@/lib/app";
 import { player, usePlayer } from "@/lib/player";
+import { gapAfter } from "@/lib/words";
 import { LyricsPanel } from "./LyricsPanel";
 import { lineAt } from "./NowPanel";
 import { Tuning } from "./Tuning";
@@ -93,7 +94,7 @@ export function Stage({ song, singer, onClose }: Props) {
             <div className="grid h-full place-items-center p-6 text-center">
               <div className="flex flex-col items-center gap-5">
                 <Cover song={song} className="w-[min(40vh,60vw)]" />
-                <p className="max-w-md text-xl">To sing this, Song Toolbox first separates the voice and writes down the words.</p>
+                <p className="max-w-md text-xl">{WORKING[song.status] ? "Getting this song ready to sing. The words appear here by themselves, usually in two or three minutes." : "To sing this, Song Toolbox first separates the voice and writes down the words."}</p>
                 <SingButton song={song} />
               </div>
             </div>
@@ -172,7 +173,7 @@ const LineView = memo(function LineView({ line, time, current, looped }: LinePro
           const done = Math.min(Math.max((time - word.start) / Math.max(word.end - word.start, 0.05), 0), 1);
           return (
             <span key={i} className={current ? "wipe" : ""} style={current ? ({ "--p": `${done * 100}%` } as React.CSSProperties) : undefined}>
-              {word.text}{" "}
+              {word.text}{gapAfter(word.text, line.words[i + 1]?.text)}
             </span>
           );
         })}

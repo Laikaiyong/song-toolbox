@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { api, clock, type Lyrics, type SharedEntry, type Song } from "@/lib/api";
 import { player } from "@/lib/player";
+import { lineText } from "@/lib/words";
 
 const ORIGIN = {
   transcribed: "Written down by the computer. Expect a few wrong words.",
@@ -49,7 +50,7 @@ export function LyricsPanel({ song, lyrics, onChange }: Props) {
           </div>
           <ol className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
             {lyrics.lines.map((line, i) => {
-              const text = line.words.map((w) => w.text).join(" ");
+              const text = lineText(line.words);
               return (
                 <li key={`${line.words[0]!.start}-${text}`} className="flex items-center gap-1 py-1">
                   <Button size="sm" className="w-13 px-1 text-soft tabular-nums" aria-label={`Play from line ${i + 1}`} onClick={() => player.seek(line.words[0]!.start)}>{clock(line.words[0]!.start)}</Button>

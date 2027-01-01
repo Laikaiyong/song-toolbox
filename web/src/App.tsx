@@ -1,11 +1,12 @@
 import { Search as SearchIcon } from "lucide-react";
-import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api, type Playlist, type QueueEntry, type Song } from "@/lib/api";
 import { type App as AppState, AppContext, go, type Route, useApp, useRoute, WORKING } from "@/lib/app";
 import { player, usePlayerPart } from "@/lib/player";
+import { nowPlaying, useSound } from "@/lib/sound";
 import { useMusicFolder } from "@/lib/useMusicFolder";
 import { AddMusic, useAddFiles } from "./AddMusic";
 import { BringPlaylists } from "./BringPlaylists";
@@ -49,6 +50,14 @@ export function App() {
     const timer = setInterval(refresh, 2000);
     return () => clearInterval(timer);
   }, [refresh, working]);
+  const before = useRef<Song[]>([]);
+  useEffect(() => {
+    if (!songs) return;
+    player.know(songs);
+    const done = songs.filter((s) => s.status === "ready" && before.current.some((b) => b.id === s.id && WORKING[b.status]));
+    if (done.length) say(`${done.map((s) => s.title).join(", ")}: ready to sing, with lyrics.`);
+    before.current = songs;
+  }, [songs, say]);
   // A new file can fill a gap in a playlist from another app.
   const count = songs?.length;
   useEffect(() => void attempt(api.playlists(), setPlaylists), [attempt, count]);
@@ -74,7 +83,12 @@ export function App() {
         document.getElementById("search")?.focus();
       }
       if (event.metaKey || event.ctrlKey || (event.target as HTMLElement).closest("input, textarea, select, button, dialog")) return;
-      if (event.code === "Space") { event.preventDefault(); player.toggle(); }
+      if (event.code === "Space") {
+        event.preventDefault();
+        const sound = nowPlaying();
+        if (sound?.page) sound.stop();
+        else player.toggle();
+      }
       if (event.code === "ArrowLeft") player.seek(player.now - 5);
       if (event.code === "ArrowRight") player.seek(player.now + 5);
     };
@@ -95,6 +109,7 @@ export function App() {
         if (!next) return;
         if (next.video) {
           player.close();
+          nowPlaying()?.stop();
           setTurn(null);
           setLink(next);
         } else {
@@ -152,7 +167,6 @@ function Shell({ hidden, loading }: { hidden: boolean; loading: boolean }) {
     setDragging(false);
     if (event.dataTransfer.files.length) void addFiles([...event.dataTransfer.files]);
   };
-  const own = route.page === "mix" || route.page === "recordings";
 
   return (
     <div
@@ -167,14 +181,40 @@ function Shell({ hidden, loading }: { hidden: boolean; loading: boolean }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar route={route} onAdd={addMusic} />
           <main ref={main} className="@container min-h-0 flex-1 overflow-y-auto px-6 pt-3 pb-10 lg:px-8">
-            {!loading && <Page route={route} />}
+            {!loading && (
+              <>
+                <Page route={route} />
+                <Kept shown={route.page === "mix"}><Mix /></Kept>
+                <Kept shown={route.page === "recordings"}><Recordings shown={route.page === "recordings"} /></Kept>
+              </>
+            )}
           </main>
         </div>
-        {loaded && panel && !own && <NowPanel onClose={() => showPanel(false)} />}
+        {loaded && panel && <NowPanel onClose={() => showPanel(false)} />}
       </div>
-      {loaded && !own && <PlayerBar panel={panel} onPanel={() => showPanel(!panel)} />}
+      <PlayingElsewhere page={route.page} />
+      {loaded && <PlayerBar panel={panel} onPanel={() => showPanel(!panel)} />}
       {dragging && <p className="pointer-events-none fixed inset-3 z-50 grid place-items-center font-bold bg-page/90 text-3xl">Drop to add</p>}
     </div>
+  );
+}
+
+/** Stays in place once opened, so a mix or a recording plays on while the user looks around. */
+function Kept({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const [opened, setOpened] = useState(shown);
+  if (shown && !opened) setOpened(true);
+  return opened ? <div hidden={!shown}>{children}</div> : null;
+}
+
+function PlayingElsewhere({ page }: { page: string }) {
+  const sound = useSound();
+  if (!sound?.page || sound.page === page) return null;
+  return (
+    <section aria-label="Playing on another page" className="flex items-center gap-2 border-t border-line bg-side px-4 py-2">
+      <p className="min-w-0 flex-1 truncate">{sound.name} is playing</p>
+      <Button size="sm" variant="outline" onClick={() => go(sound.page!)}>Open</Button>
+      <Button size="sm" variant="secondary" onClick={sound.stop}>Pause</Button>
+    </section>
   );
 }
 
@@ -183,8 +223,8 @@ function Page({ route }: { route: Route }) {
     case "search": return <Search route={route} />;
     case "playlist": return <PlaylistPage key={route.id} id={route.id} />;
     case "queue": return <Queue />;
-    case "recordings": return <Recordings />;
-    case "mix": return <Mix />;
+    case "recordings":
+    case "mix": return null;
     case "settings": return <SettingsPage />;
     default: return <Library />;
   }

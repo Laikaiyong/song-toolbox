@@ -8,18 +8,17 @@ import { api, clock, type Levels, signed, type Song, type Take } from "@/lib/api
 import { useApp } from "@/lib/app";
 import { audioContext, Deck, speakers } from "@/lib/deck";
 import { EMBEDS } from "@/lib/embeds";
-import { player } from "@/lib/player";
+import { claim, release, type Sound } from "@/lib/sound";
 
-export function Recordings() {
+export function Recordings({ shown }: { shown: boolean }) {
   const { songs } = useApp();
   const [takes, setTakes] = useState<Take[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    player.close();
-    api.recordings().then(setTakes, (e: Error) => setNote(e.message));
-  }, []);
+    if (shown) api.recordings().then(setTakes, (e: Error) => setNote(e.message));
+  }, [shown]);
 
   const remove = (id: string) =>
     api.removeRecording(id).then(() => setTakes((list) => list!.filter((t) => t.id !== id)), (e: Error) => setNote(e.message));
@@ -81,7 +80,7 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song?: Song; onRemov
     }, (e: Error) => setNote(e.message));
     return () => {
       gone = true;
-      voice.current?.source?.stop();
+      stop();
       voice.current?.gain.disconnect();
       deck.current?.dispose();
     };
@@ -92,9 +91,12 @@ function TakeEditor({ take, song, onRemove }: { take: Take; song?: Song; onRemov
     voice.current?.source?.stop();
     if (voice.current) voice.current.source = null;
     setPlaying(false);
+    release(sound);
   };
+  const sound = useRef<Sound>({ name: `Your recording of ${take.title}`, page: "recordings", stop }).current;
   const play = (from: number, use = levels) => {
     stop();
+    claim(sound);
     const context = audioContext();
     void context.resume();
     const v = voice.current!;

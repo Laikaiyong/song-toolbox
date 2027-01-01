@@ -6,14 +6,14 @@ import { Range, Slider } from "@/components/ui/slider";
 import { api, clock, keyName, type MixTrack, signed } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { audioContext, Deck } from "@/lib/deck";
-import { player } from "@/lib/player";
+import { claim, release, type Sound } from "@/lib/sound";
 
 const blank = { semitones: 0, rate: 1, offset: 0, vocals: 1, backing: 1 };
 
 export function Mix() {
   const { songs: all } = useApp();
   const songs = all.filter((s) => s.status === "ready");
-  const [tracks, setTracks] = useState<MixTrack[]>([]);
+  const [chosen, setTracks] = useState<MixTrack[]>([]);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [title, setTitle] = useState("My mix");
@@ -22,15 +22,18 @@ export function Mix() {
   const [busy, setBusy] = useState(false);
   const decks = useRef(new Map<string, Deck>());
   const clockStart = useRef(0);
+  // A song can be removed from the library while this page is out of sight.
+  const tracks = chosen.filter((t) => songs.some((s) => s.id === t.id));
+  const gone = chosen.filter((t) => !tracks.includes(t)).map((t) => t.id).join();
 
   const song = (id: string) => songs.find((s) => s.id === id)!;
   const total = Math.max(0, ...tracks.map((t) => t.offset + song(t.id).duration / t.rate));
 
   useEffect(() => {
-    player.close();
     const loaded = decks.current;
-    return () => { loaded.forEach((deck) => deck.dispose()); loaded.clear(); };
+    return () => { stop(); loaded.forEach((deck) => deck.dispose()); loaded.clear(); };
   }, []);
+  useEffect(() => { if (gone) gone.split(",").forEach(remove); }, [gone]);
 
   useEffect(() => {
     if (!playing) return;
@@ -50,6 +53,7 @@ export function Mix() {
   };
 
   const play = (from: number, list = tracks) => {
+    claim(sound);
     void audioContext().resume();
     const when = audioContext().currentTime + 0.15;
     clockStart.current = when - from;
@@ -66,7 +70,9 @@ export function Mix() {
   const stop = () => {
     decks.current.forEach((deck) => deck.stop());
     setPlaying(false);
+    release(sound);
   };
+  const sound = useRef<Sound>({ name: "Your mix", page: "mix", stop }).current;
 
   const change = (id: string, update: Partial<MixTrack>) => {
     const next = tracks.map((t) => (t.id === id ? { ...t, ...update } : t));
@@ -106,7 +112,7 @@ export function Mix() {
               <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{s.title} <span className="font-normal text-soft">{s.artist}{i === 0 ? ", sets the key and speed" : ""}</span></h2>
               <Button size="sm" variant="destructive" onClick={() => remove(t.id)}>Take out</Button>
             </div>
-            <div className="mt-1 grid grid-cols-2 gap-x-8 gap-y-2 md:grid-cols-5">
+            <div className="mt-1 grid grid-cols-2 gap-x-8 gap-y-2 @3xl:grid-cols-5">
               <Slider label="Voice" min={0} max={1.5} step={0.05} value={t.vocals} show={`${Math.round(t.vocals * 100)}%`} onChange={(vocals) => change(t.id, { vocals })} />
               <Slider label="Music" min={0} max={1.5} step={0.05} value={t.backing} show={`${Math.round(t.backing * 100)}%`} onChange={(backing) => change(t.id, { backing })} />
               <Slider label="Key" min={-7} max={7} step={1} value={t.semitones} show={`${s.analysis ? keyName(s.analysis, t.semitones) : ""} ${signed(t.semitones)}`} onChange={(semitones) => change(t.id, { semitones })} />
