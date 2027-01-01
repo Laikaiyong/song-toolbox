@@ -4,7 +4,7 @@
 
 Song Toolbox turns a normal song file into something you can sing, re-key, practise, record and mix. It runs on your own computer, with no account. It is free software under the [AGPL-3.0](LICENSE), and donations pay for it. No feature is locked.
 
-**[Watch the two-minute video, or try it in your browser](https://songtoolbox.vandycklai.com)**
+**[Watch the video, or try it in your browser](https://songtoolbox.vandycklai.com)**
 
 ![Singing a song, with the original singer turned down and the words lit up in time](docs/singing.png)
 

@@ -34,20 +34,20 @@ GLUE, CHERUBS, SWAN = "1c86333f05cbe488", "2730b3402bbe14a6", "321174573eea651b"
 
 # Where each line of the narration sits in voice.mp3, and its caption.
 LINES = {
-    "intro": (0, 4.95, "This is Song Toolbox. You already have the songs. Here is what you can do on top of them."),
-    "karaoke": (5.25, 13.85, "Pick a song, and choose Make karaoke. It separates the singer from the music, and writes down the words. That takes about a minute and a half, once per song."),
-    "sing": (14.4, 17.0, "Now sing. The words light up in time."),
-    "quiet": (17.0, 19.9, "Turn the original singer down, and the song is yours."),
-    "key": (20.3, 22.85, "Too high? Change the key while it plays."),
-    "range": (23.15, 26.95, "Tell it your lowest and highest notes, and it suggests a key for every song."),
-    "loop": (27.15, 30.1, "Stuck on a line? Put it on repeat, and slow it down."),
-    "fix": (30.45, 35.85, "The words are written by a computer, so a few come out wrong. Fix them by hand, or paste the real lyrics."),
-    "record": (36.2, 37.55, "Press Record, and sing."),
-    "takes": (37.6, 44.2, "Afterwards, balance your voice with the music, adjust the timing, and save it as an MP3, or one of four other formats."),
-    "mix": (44.5, 49.05, "You can also mix up to three songs. Each one is matched to the key and the beat of the first."),
-    "friends": (49.55, 58.5, "Having friends over? They scan a code, and pick songs on their own phones. Links from YouTube, Vimeo and SoundCloud can join the queue too."),
-    "lists": (59.0, 65.25, "And your playlists from Spotify or Apple Music come across as lists of song names, ready to match with the files you own."),
-    "end": (66.15, 75.2, "Song Toolbox is free and open source. No ads, no account, and nothing locked. Your songs and recordings stay on your Mac. Download it from the link below."),
+    "intro": (0, 4.37, "This is Song Toolbox. You already have the songs. Here is what you can do with them."),
+    "karaoke": (4.44, 8.72, "Choose Make karaoke. It takes the singer out, and writes down the words."),
+    "sing": (8.89, 9.82, "Now sing."),
+    "quiet": (9.99, 12.95, "Turn the original singer down, and the song is yours."),
+    "key": (13.04, 15.87, "Too high? Change the key while it plays."),
+    "loop": (15.95, 18.38, "Stuck on a line? Slow it down, and repeat it."),
+    "reverb": (18.44, 21.85, "Want a bigger room? Add reverb or echo, to any song."),
+    "guide": (21.98, 23.97, "Turn on the pitch guide, and get a score."),
+    "record": (24.05, 24.9, "Record yourself."),
+    "video": (24.91, 26.9, "And save it as a karaoke video."),
+    "mix": (27.07, 29.8, "Mix up to three songs, matched in key and beat."),
+    "friends": (29.94, 32.55, "Friends scan a code, and pick songs on their own phones."),
+    "languages": (32.56, 34.4, "And it speaks thirteen languages."),
+    "end": (34.49, 40.12, "Song Toolbox is free and open source. No ads, and no account. Get it for Mac, or Windows."),
 }
 
 
@@ -94,14 +94,14 @@ def intro(page, shot):
     card(page, "Crazy Glue").wait_for()
     page.wait_for_timeout(1500)
     shot.roll()
-    shot.wait(0.3)
-    shot.click(button(page, "Play Crazy Glue"), 0.7)
-    shot.wait(0.7)
-    shot.say("intro").spoken(0.45)
+    shot.wait(0.2)
+    shot.click(button(page, "Play Crazy Glue"), 0.6)
+    shot.wait(0.6)
+    shot.say("intro").spoken(0.5)
     for title in ("Take over from the singer", "Move songs to your key", "Blend songs together", "Sing with friends"):
-        shot.move(page.locator("main h3", has_text=title), 0.35)
-        shot.wait(0.2)
-    shot.spoken(1, 0.5)
+        shot.move(page.locator("main h3", has_text=title), 0.3)
+        shot.wait(0.12)
+    shot.spoken(1, 0.3)
 
 
 def karaoke(page, shot):
@@ -128,35 +128,29 @@ def ready(page, shot):
     shot.wait(1.3)
 
 
+def near(shot, target, scale):
+    shot.zoom(*shot.place(target), scale)
+
+
 def sing(page, shot):
-    on_stage(page, "Crazy Glue", 11.7)
+    on_stage(page, "Crazy Glue", 24.4)
     shot.roll()
-    shot.click(button(big(page), "Play"), 0.5)
-    shot.say("sing").spoken(1, 6.6)
-    shot.zoom(860, 560, 1.35)
+    shot.click(button(big(page), "Play"), 0.3)
+    shot.say("sing").spoken(1, 3.4)
+    singer = big(page).get_by_label("Original singer")
+    near(shot, singer, 1.35)
     shot.say("quiet")
-    shot.drag(big(page).get_by_label("Original singer"), 0, 1.3)
-    shot.spoken(1, 0.5)
+    shot.drag(singer, 0, 1.2)
+    shot.spoken(1, 0.2)
     shot.zoom(640, 360, 1)
-    shot.wait(5)
-    shot.zoom(420, 560, 1.35)
+    shot.wait(2.8)
+    key = big(page).get_by_label("Key")
+    near(shot, key, 1.35)
     shot.say("key")
-    shot.drag(big(page).get_by_label("Key"), -2, 1.6)
-    shot.spoken(1, 0.3)
+    shot.drag(key, -2, 1.3)
+    shot.spoken(1, 0.2)
     shot.zoom(640, 360, 1)
-    shot.wait(5)
-
-
-def voice(page, shot):
-    page.goto(URL + "#/settings")
-    page.locator("h1", has_text="My voice").wait_for()
-    shot.roll()
-    shot.zooms[0] = (shot.begin, 480, 230, 1.45)
-    shot.say("range")
-    shot.move(page.get_by_label("Lowest easy note"), 0.7)
-    shot.spoken(0.35)
-    shot.move(page.get_by_label("Highest easy note"), 0.5)
-    shot.spoken(1, 0.4)
+    shot.wait(3)
 
 
 def loop(page, shot):
@@ -165,86 +159,129 @@ def loop(page, shot):
     page.wait_for_timeout(500)
     shot.roll()
     shot.say("loop")
+    speed = big(page).get_by_label("Speed")
+    near(shot, speed, 1.25)
+    shot.drag(speed, 0.7, 0.8)
     line = big(page).locator("li", has_text="my darling").first
-    shot.move(line.locator("button").first, 0.6)
-    shot.spoken(0.4)
-    shot.click(button(line, "Repeat line"), 0.4)
-    shot.zoom(640, 560, 1.25)
-    shot.drag(big(page).get_by_label("Speed"), 0.7, 0.9)
-    shot.spoken(1, 0.2)
     shot.zoom(640, 360, 1)
-    shot.wait(7.5)
+    shot.move(line.locator("button").first, 0.5)
+    shot.click(button(line, "Repeat line"), 0.3)
+    shot.spoken(1, 5.2)
 
 
-def fix(page, shot):
-    """Starts from what the computer really heard, and mends a real mistake."""
-    call("DELETE", f"api/songs/{GLUE}/lyrics")
-    on_stage(page, "Crazy Glue", 29.2)
-    button(big(page), "Edit lyrics").click()
-    field = big(page).get_by_label("Line 3", exact=True)
-    wrong, right = "While I fight it", "Why resist it"
-    assert field.input_value().startswith(wrong)
-    page.wait_for_timeout(500)
+def reverb(page, shot):
+    """The song list, because this works for any song and not only for karaoke."""
+    page.goto(URL)
+    button(page, "Play Cherubs").click()
+    bar = page.get_by_role("region", name="Player", exact=True)
+    button(bar, "Pause").wait_for(timeout=60000)
+    slide(bar, "Position", 64)
     shot.roll()
-    shot.say("fix")
-    shot.wait(0.4)
-    shot.zoom(980, 260, 1.4)
-    shot.spoken(0.3)
-    box = field.bounding_box()
-    shot.click((box["x"] + 60, box["y"] + 18), 0.6)
-    field.evaluate("(e, to) => e.setSelectionRange(0, to)", len(wrong))
-    shot.wait(0.45)
-    page.keyboard.type(right, delay=65)
-    shot.wait(0.3)
-    page.keyboard.press("Enter")
+    shot.say("reverb")
+    shot.click(button(page, "Key and speed"), 0.6)
+    level = page.get_by_label("Reverb on the song")
+    level.wait_for()
+    shot.wait(0.2)
+    near(shot, level, 1.5)
+    shot.drag(level, 0.75, 1.2)
+    shot.spoken(1, 4.2)
+    # The song stops and the room is still heard.
+    page.keyboard.press("Escape")
     shot.zoom(640, 360, 1)
-    shot.move(button(big(page), "Paste lyrics"), 0.8)
-    shot.spoken(1, 0.7)
+    shot.click(button(bar, "Pause"), 0.6)
+    shot.wait(1.3)
 
 
 # The stand-in singer: this song's own vocal, moved to the lower key and lined up with the music.
-SING_FROM = 35.6
+# The guide and the recording use different lines.
+SING_FROM, RECORD_FROM = 35.6, 58.0
 # Chrome takes about this long, in seconds, between opening the microphone and starting the song.
 LEAD = 0.348
+# With the guide the microphone opens first. Its file is silent for this long, and Play is clicked a little before that.
+SILENT, CLICK_EARLY = 3.0, 0.15
+
+
+def guide(page, shot):
+    page.add_init_script("""
+      const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async (what) => { const stream = await open(what); window.__opened ??= Date.now() / 1000; return stream; };
+    """)
+    on_stage(page, "Crazy Glue", SING_FROM, 0)
+    slide(big(page), "Key", -2)
+    button(big(page), "Microphone").click()
+    big(page).get_by_label("Hear my voice").wait_for()
+    shot.roll()
+    shot.say("guide")
+    shot.click(big(page).get_by_label("Show my pitch and score"), 0.5)
+    opened = page.wait_for_function("window.__opened").json_value()
+    shot.click(big(page).get_by_label("Hear my voice"), 0.25)
+    shot.wait(0.2)
+    shot.click(button(big(page), "Microphone"), 0.4)
+    shot.move(button(big(page), "Play"), 0.5)
+    shot.wait(max(opened + SILENT - CLICK_EARLY - 0.12 - time.time(), 0))
+    shot.click((shot.x, shot.y), 0.001)
+    shot.wait(0.6)
+    # Held to the right, where the score is.
+    shot.zoom(1280, 0, 1.12)
+    shot.wait(8)
+    print("score", big(page).locator("p", has_text="Score").last.inner_text().split())
 
 
 def record(page, shot):
-    on_stage(page, "Crazy Glue", SING_FROM, 0)
+    on_stage(page, "Crazy Glue", RECORD_FROM, 0)
     slide(big(page), "Key", -2)
     page.wait_for_timeout(300)
     shot.roll()
     shot.say("record")
-    shot.zoom(860, 540, 1.3)
-    shot.move(button(big(page), "Record"), 0.6)
-    shot.spoken(0.45)
-    shot.click(button(big(page), "Record"), 0.1)
-    shot.wait(0.8)
-    shot.zoom(640, 360, 1)
-    shot.wait(8.6)
-    shot.click(button(big(page), "Stop"), 0.6)
+    shot.click(button(big(page), "Record"), 0.5)
+    shot.wait(5.6)
+    shot.click(button(big(page), "Stop"), 0.5)
     page.get_by_text("Saved. Find it").wait_for()
-    shot.wait(0.9)
+    shot.wait(0.4)
 
 
-def takes(page, shot):
+def video(page, shot):
     page.goto(URL + "#/recordings")
     button(page, "Listen").first.click()
+    save = button(page, "Save as a video")
     page.locator("main button[aria-label=Play]:not([disabled])").wait_for(timeout=60000)
-    page.wait_for_timeout(300)
+    take = call("GET", "api/recordings")[0]
+    for shape in ("wide", "tall"):
+        request = urllib.request.Request(f"{URL}api/recordings/{take['id']}/video", method="POST", data=json.dumps({"shape": shape, "latin": False}).encode(), headers={"content-type": "application/json"})
+        with urllib.request.urlopen(request) as reply:
+            (WORK / f"{shape}.mp4").write_bytes(reply.read())
     shot.roll()
-    shot.zooms[0] = (shot.begin, 760, 260, 1.25)
-    shot.click(page.locator("main button[aria-label=Play]"), 0.5)
-    shot.say("takes")
-    shot.drag(page.get_by_label("Your voice"), 1.5, 0.8)
-    shot.drag(page.get_by_label("Voice timing"), -0.02, 0.5)
-    shot.spoken(0.62)
-    shot.move(page.get_by_label("Format"), 0.4)
-    page.get_by_label("Format").select_option("flac")
-    shot.wait(0.6)
-    page.get_by_label("Format").select_option("mp3")
-    shot.move(button(page, "Save as a file"), 0.4)
-    shot.spoken(1, 0)
-    shot.wait(4)
+    shot.zooms[0] = (shot.begin, *shot.place(save), 1.25)
+    shot.say("video")
+    shot.click(save, 0.6)
+    shot.zoom(640, 360, 1.25)
+    shot.move(page.get_by_label("Shape"), 0.5)
+    shot.wait(0.4)
+    shot.click(button(page, "Save the video"), 0.5)
+    shot.spoken(1, 0.9)
+
+
+def result(page, shot):
+    """The two videos the app made, playing side by side."""
+    for shape in ("wide", "tall"):
+        page.route(f"**/{shape}.mp4", lambda route, _, file=WORK / f"{shape}.mp4": route.fulfill(path=file, content_type="video/mp4"))
+    page.goto(URL + "api/songs")
+    page.evaluate("""async () => {
+      document.documentElement.style.background = "#fff";
+      document.body.style.cssText = "margin:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;background:#fff";
+      document.body.innerHTML = `<video src="/wide.mp4" style="width:800px;border-radius:12px"></video><video src="/tall.mp4" muted style="height:600px;border:8px solid #181818;border-radius:36px"></video>`;
+      const films = [...document.querySelectorAll("video")];
+      await Promise.all(films.map((film) => new Promise((done) => { film.oncanplaythrough = done; film.load(); })));
+      const context = new AudioContext({ sampleRate: 44100 });
+      context.createMediaElementSource(films[0]).connect(context.destination);
+      await context.resume();
+      window.__films = films;
+    }""")
+    page.wait_for_timeout(500)
+    shot.x, shot.y = -100, -100
+    shot.roll()
+    page.evaluate("__films.forEach((film) => film.play())")
+    shot.wait(5)
 
 
 def mix(page, shot):
@@ -253,22 +290,17 @@ def mix(page, shot):
     pick.wait_for()
     shot.roll()
     shot.say("mix")
-    shot.click(pick, 0.5)
+    shot.click(pick, 0.4)
     pick.select_option(CHERUBS)
     page.locator("main h2", has_text="Cherubs").wait_for(timeout=60000)
-    shot.move(pick, 0.4)
+    shot.move(pick, 0.3)
     shot.clicks.append(time.time())
     pick.select_option(SWAN)
     page.locator("main h2", has_text="Swansong").wait_for(timeout=60000)
-    shot.wait(0.2)
-    second = page.locator("main section").nth(1)
-    shot.zoom(760, 330, 1.25)
-    shot.move(second.get_by_label("Key"), 0.6)
     shot.spoken(1, 0)
     slide(page, "Position", 64)
     shot.click(button(page, "Play mix"), 0.5)
-    shot.zoom(640, 360, 1)
-    shot.wait(9)
+    shot.wait(5)
 
 
 def friends(page, shot):
@@ -286,51 +318,39 @@ def friends(page, shot):
     page.bring_to_front()
     shot.roll()
     shot.say("friends")
-    shot.click(button(page, "Show the code"), 0.8)
-    shot.spoken(0.24)
+    shot.click(button(page, "Show the code"), 0.5)
+    shot.spoken(0.4)
     shot.inset(phone.screenshot())
     phone.get_by_label("Your name").fill("Sam")
-    shot.wait(0.7)
+    shot.wait(0.8)
     shot.inset(phone.screenshot())
-    shot.wait(0.5)
+    shot.wait(0.6)
     phone.get_by_label("Sing Crazy Glue").click()
-    phone.get_by_text("is in the queue").wait_for()
+    phone.get_by_text("Added to the queue").wait_for()
     phone.evaluate("scrollTo(0, 0)")
     shot.inset(phone.screenshot())
-    page.get_by_text("Sam").wait_for(timeout=8000)
-    shot.spoken(0.6)
+    page.get_by_text("Sam", exact=True).wait_for(timeout=8000)
+    shot.wait(0.3)
     shot.inset(None)
-    shot.move(page.get_by_label("Link"), 0.6)
-    shot.clicks.append(time.time())
-    page.get_by_label("Link").click()
-    page.keyboard.type("https://youtu.be/", delay=45)
-    shot.spoken(1, 0.4)
+    shot.wait(1.4)
     call("DELETE", "api/party")
 
 
-def lists(page, shot):
-    song = lambda name, artist: {"track": {"trackName": name, "artistName": artist}, "episode": None, "localTrack": None}
-    with zipfile.ZipFile(WORK / "my_spotify_data.zip", "w") as z:
-        z.writestr("Spotify Account Data/Playlist1.json", json.dumps({"playlists": [
-            {"name": "Karaoke night", "items": [song("Crazy Glue", "Josh Woodward"), song("Cherubs", "Josh Woodward"), song("Africa", "Toto"), song("晴天", "Jay Chou"), song("Dancing Queen", "ABBA"), song("Swansong", "Josh Woodward")]},
-            {"name": "Sunday drive", "items": [song("12 Mornings", "Jason Shaw"), song("Take On Me", "a-ha"), song("Dreams", "Fleetwood Mac")]},
-        ]}))
-    for old in call("GET", "api/playlists"):
-        call("DELETE", f"api/playlists/{old['id']}")
+def languages(page, shot):
     page.goto(URL)
     card(page, "Crazy Glue").wait_for()
+    shot.x, shot.y = -100, -100
     shot.roll()
-    shot.say("lists")
-    shot.click(button(page, "Bring playlists"), 0.6)
-    shot.move(page.get_by_text("Choose the file"), 0.6)
-    shot.clicks.append(time.time())
-    page.set_input_files("dialog input[type=file]", WORK / "my_spotify_data.zip")
-    page.get_by_text("Karaoke night").wait_for()
-    shot.spoken(0.45)
-    shot.click(button(page, "Add 2 playlists"), 0.6)
-    page.locator("h1", has_text="Karaoke night").wait_for()
-    shot.move((760, 300), 0.6)
-    shot.spoken(1, 0.9)
+    shot.say("languages")
+    shot.wait(0.7)
+    for code in ("ja", "th", "es", "ko", "fr", "zh-Hant", "vi"):
+        began = time.time()
+        page.evaluate("code => { localStorage.setItem('language', code); location.reload(); }", code)
+        page.wait_for_function("code => document.documentElement.lang === code && document.querySelectorAll('main li').length > 3", arg=code)
+        shot.wait(0.25)
+        # Only the finished page is shown, not the empty one while it loads.
+        shot.frames = [frame for frame in shot.frames if frame[0] < began] + shot.frames[-1:]
+        shot.wait(0.55)
 
 
 def end(page, shot):
@@ -342,18 +362,19 @@ def end(page, shot):
     shot.say("end").spoken(1, 1.6)
 
 
-SCENES = [intro, karaoke, ready, sing, voice, loop, fix, record, takes, mix, friends, lists, end]
+SCENES = [intro, karaoke, ready, sing, loop, reverb, guide, record, video, result, mix, friends, languages, end]
 # Quiet music under scenes that make no sound of their own: file, where it starts, how loud.
 BEDS = {
-    "karaoke": (SWAN, 0, 0.3), "ready": (SWAN, 9, 0.3), "voice": (GLUE, 100, 0.3), "fix": (GLUE, 28, 0.3),
-    "friends": (CHERUBS, 14, 0.35), "lists": (CHERUBS, 24.5, 0.35), "end": (GLUE, 108, 0.45),
+    "karaoke": (SWAN, 0, 0.3), "ready": (SWAN, 5.5, 0.3), "video": (GLUE, 100, 0.3),
+    "friends": (CHERUBS, 14, 0.35), "languages": (CHERUBS, 22, 0.35), "end": (GLUE, 108, 0.45),
 }
 
 
-def make_mic():
+def make_mic(silent=0.0):
     vocal = LIB / "songs" / GLUE / "vocals.flac"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(SING_FROM - LEAD), "-t", "25", "-i", vocal, "-af",
-                    f"rubberband=pitch={2 ** (-2 / 12)}:formant=preserved,volume=0.8", "-ac", "1", "-ar", "48000", WORK / "mic.wav"], check=True)
+    begin = SING_FROM if silent else RECORD_FROM - LEAD
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(begin), "-t", "25", "-i", vocal, "-af",
+                    f"rubberband=pitch={2 ** (-2 / 12)}:formant=preserved,volume=0.8,adelay={round(silent * 1000)}:all=1", "-ac", "1", "-ar", "48000", WORK / "mic.wav"], check=True)
 
 
 def film(names):
@@ -361,7 +382,6 @@ def film(names):
     engine = subprocess.Popen(["uv", "run", "song-toolbox"], cwd=HERE.parents[1] / "engine", env=env, stderr=open(WORK / "engine.log", "w"))
     whole = read_audio(HERE / "voice.mp3")
     lines = {name: whole[round(a * RATE):round(b * RATE)] for name, (a, b, _) in LINES.items()}
-    make_mic()
     try:
         for _ in range(120):
             try:
@@ -373,6 +393,7 @@ def film(names):
             for scene in SCENES:
                 if scene.__name__ not in names:
                     continue
+                make_mic(SILENT if scene is guide else 0)
                 # A fresh browser each time, so the pretend microphone starts from the beginning.
                 browser = p.chromium.launch(channel="chrome", headless=True, args=[
                     "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream",

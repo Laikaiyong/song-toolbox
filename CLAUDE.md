@@ -47,7 +47,7 @@ cd site/film && uv run --project ../../engine --with playwright --with pillow py
 
 `site/film/shorts.py` makes the five vertical Shorts the same way. Finished ones and their posting text are in `~/Movies/song-toolbox-shorts`.
 
-After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`. The page groups the film's 12 chapters under 7 words.
+After filming, copy `walkthrough.mp4` and `captions.vtt` to `site/public/media` and update the chapter times in `index.html` from `chapters.json`. The page groups the film's 14 scenes under 9 words. Text on a page that the script waits for, such as “Added to the queue”, changes with the app, so a scene that times out is often only that.
 
 The page keeps words to a minimum and looks like a music fantasy: a lake at night where the song is the northern lights and the visitor sings from a boat. It turns to dawn further down. `sky.js` paints the sky, `strings.js` the strings and the notes that rise when the singer is turned down. All of them follow the demo clip's real loudness, kept in `sound.js`, so a new clip needs new letters there. The app itself stays plain.
 
